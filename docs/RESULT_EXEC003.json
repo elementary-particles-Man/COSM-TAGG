@@ -1,0 +1,90 @@
+{
+  "work_id": "COSM-TAGGER-EXEC-003",
+  "status": "PARTIAL",
+  "head_before": "1712be4df473db2e4275e42c9a775b1d5f6952b9",
+  "head_after": "5a86b16adf333afbe503994cae4c484f65b27bda",
+  "documentation_commit_sha": "5a86b16adf333afbe503994cae4c484f65b27bda",
+  "authoritative_sources_read": [
+    {
+      "title": "【V3】TUFF-OS総合基本設計書",
+      "revision": "V3.0",
+      "document_id": "1ZxSCcm2FHj6rjQo4GXATxggqDgMxHE0g",
+      "revision_id": "AHj4eMQPqnmqRcriIJZVqu6Rvm4uVurACdnyEWPG4taFRlOKeNdAmDBiyuEvG4uNXcHtC9VlgByT19w10Ta8aISYiMVXmNnkJig",
+      "paragraph_count": 270,
+      "sections": ["8", "9"],
+      "status": "READ"
+    },
+    {
+      "title": "【V3】TUFF-OS総合詳細設計書",
+      "revision": "V3.0",
+      "document_id": "1nMMOBZ0xrUsVXrfyQNlz_d8McKN2GYEO",
+      "revision_id": "AIABs5-rEOlxsfn3-ah_WUtEQq_7_XftYB8eCQ76chfRlxlBVxVU1tlvQzSXDlGRP6XxVfSeJrgSvjF0zZRLhXoKWRv1tHnM8Gw",
+      "paragraph_count": 741,
+      "sections": ["13", "16", "19"],
+      "status": "READ"
+    },
+    {
+      "title": "TUFF-Tag 開発基本設計書",
+      "revision": "Rev.0.7-Draft",
+      "document_id": "1mXZmrVrxP3IJflB19RSdou0MzArgiiQK",
+      "revision_id": "AIABs59dJdNMDMeKJTqgM_MBh_QCEfk77wlJtvdbQ4tnCfoTY9bO0S93OoSrlhHsAfiPVm7u0MM4E2WszCuPMKRBxBi7VJh-x7E",
+      "paragraph_count": 348,
+      "sections": ["4", "5", "6"],
+      "status": "READ_AS_REFERENCE_DRAFT"
+    }
+  ],
+  "newly_confirmed_contracts": [
+    "Current FMC.Tag[] is the authoritative object-tag association.",
+    "Tag DB is a derived inverted index and is rebuilt through TOD -> DataID -> Current FMC -> FMC.Tag[].",
+    "Tag dictionaries are independent DataID-managed 3N authoritative objects.",
+    "Tagger has no Authority, does not issue IDs, and only selects existing integer tags.",
+    "Formal object identity is (FS_UUID, DataID:u64), distinct from the current opaque OBJ-ID.",
+    "SemanticTagSet:u16[] and canonical u32/u32 TagPair are separate unresolved contracts."
+  ],
+  "remaining_blocked_contracts": [
+    "Approved Rust Authority adapter and Native readback runtime.",
+    "Formal mapping from opaque OBJ-ID to (FS_UUID, DataID:u64).",
+    "Subject-authorized Current FMC/Tag[] readback and TagQuery executable API.",
+    "Original content hash readback field and ABI.",
+    "Complete 12-axis GroupID/TagID table.",
+    "BasisFormat to Format:u8 mapping.",
+    "SemanticTagSet:u16[] to canonical TagPair projection/coexistence contract."
+  ],
+  "actual_adapter_availability": {
+    "cosm_tagg_trait": "PRESENT_CONNECTION_POINT_ONLY",
+    "cosm_tagg_os_db_adapter": "NOT_FOUND",
+    "cosm_os_origin_main": "NO_APPROVED_TAG_AUTHORITY_ADAPTER_FOUND",
+    "tuff_db_registered_gitlink": "NO_TAGGER_AUTHORITY_ADAPTER_FOUND",
+    "tuff_os_baremetal_registered_gitlink": "NO_TAGGER_AUTHORITY_ADAPTER_FOUND",
+    "native_readback_runtime": "NOT_AVAILABLE_IN_AUTHORIZED_READ_SCOPE"
+  },
+  "required_upstream_delivery": [
+    "Approved Rust adapter/API/ABI with Subject Authority enforcement.",
+    "ObjectRef mapping (FS_UUID, DataID) and current FMC Tag[] readback fixture.",
+    "TagQuery visibility contract and derived-index recovery fixture.",
+    "Formal content-hash readback contract compatible with original verification.",
+    "Complete 12-axis ID table, BasisFormat mapping, and SemanticTagSet projection contract."
+  ],
+  "implementation_delta": {
+    "code_changed": false,
+    "api_changed": false,
+    "dependency_changed": false,
+    "parent_changed": false,
+    "new_files": ["docs/RESULT_EXEC003.json", "docs/REPORT_EXEC003.md"],
+    "modified_files": ["docs/FORMAL_REVISION_LEDGER.md", "docs/CONNECTION_CONTRACT.md", "docs/execution_evidence.jsonl"]
+  },
+  "test_results": {
+    "formal_source_read": "PASS",
+    "git_diff_check": "PASS",
+    "json_validation": "PASS",
+    "cargo_regression": "NOT_RUN_NO_RUST_CHANGE; EXEC-002 14/14 remains the inherited result",
+    "native_authority_readback": "BLOCKED",
+    "persistence_restart": "BLOCKED_NOT_RUN",
+    "mock_substitution": "NOT_PERFORMED"
+  },
+  "next_executable_boundary": "After upstream supplies the approved adapter, ObjectRef mapping, authority-filtered Current FMC/Tag[] readback, content-hash contract, and isolated persistence fixtures, connect only the existing AuthorityReadbackProvider boundary and run Native/E2E verification.",
+  "relay": "NOT_USED_FORBIDDEN",
+  "rag": "NOT_USED_FORBIDDEN",
+  "parent_cosm_os": "PRESERVED",
+  "admin_004": "REMAINS_DEFERRED"
+}

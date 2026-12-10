@@ -10,3 +10,9 @@
 {"work_id":"COSM-TAGGER-EXEC-002","step":"T-002","status":"BLOCKED","reason":"approved COSM-OS/DB Authority adapter, formal Basis/SemanticTagSet revisions, and OBJ readback runtime were not found in authorized read scope"}
 {"work_id":"COSM-TAGGER-EXEC-002","step":"T-003","status":"PASS","evidence":"fmt/check/test/clippy/diff-check passed; cargo test --all-targets: 14 passed; release benchmark recorded in RESULT_EXEC002.json"}
 {"work_id":"COSM-TAGGER-EXEC-002","step":"RELAY","status":"NOT_USED","reason":"explicitly forbidden by task boundary"}
+{"work_id":"COSM-TAGGER-EXEC-003","step":"T-000","status":"PASS","evidence":"COSM-TAGG main@1712be4df473db2e4275e42c9a775b1d5f6952b9; parent origin/main@7b03cf9f651e4b16ffb4d953a0aa1a682adc4511 observed; dirty worktree preserved"}
+{"work_id":"COSM-TAGGER-EXEC-003","step":"T-001","status":"PASS","evidence":"V3 basic/detail and TUFF-Tag draft sources read with revision IDs; Current FMC.Tag[], derived Tag DB, DataID identity and Tagger boundary recorded"}
+{"work_id":"COSM-TAGGER-EXEC-003","step":"T-002","status":"BLOCKED","evidence":"formal boundary narrowed to approved adapter/ObjectRef/Current FMC readback; no executable adapter found in target, parent origin/main, or registered submodules"}
+{"work_id":"COSM-TAGGER-EXEC-003","step":"T-003","status":"BLOCKED","reason":"upstream adapter, Native runtime, and isolated persistence fixtures unavailable; no substitute Mock implemented"}
+{"work_id":"COSM-TAGGER-EXEC-003","step":"T-004","status":"PASS","evidence":"FORMAL_REVISION_LEDGER.md, CONNECTION_CONTRACT.md, RESULT_EXEC003.json, REPORT_EXEC003.md, and execution evidence updated; no code/API/dependency/parent change"}
+{"work_id":"COSM-TAGGER-EXEC-003","step":"RELAY","status":"NOT_USED","reason":"explicitly forbidden by task boundary"}
