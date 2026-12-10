@@ -4,6 +4,8 @@
 
 `PARTIAL`: deterministic hosted Rust slice and audit are complete; the formal COSM-OS/DB Authority connection remains BLOCKED because its approved runtime contract and adapter were not available in this scope.
 
+Implementation commit: `cc4448aaa5e14b4030bc68c59a1ac154fbf12d54`
+
 ## Implemented
 
 - Dependency-free Rust 2021 crate with `repr(C)` 8-byte `TagPair`.

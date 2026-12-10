@@ -1,6 +1,7 @@
 {
   "work_id": "COSM-TAGGER-EXEC-001",
   "status": "PARTIAL",
+  "implementation_commit": "cc4448aaa5e14b4030bc68c59a1ac154fbf12d54",
   "environment": {
     "os": "Debian GNU/Linux 13",
     "kernel": "Linux 7.3.4+deb13-amd64",

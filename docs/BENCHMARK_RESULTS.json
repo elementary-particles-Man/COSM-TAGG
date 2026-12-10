@@ -1,6 +1,7 @@
 {
   "work_id": "COSM-TAGGER-EXEC-001",
   "status": "PASS",
+  "implementation_commit": "cc4448aaa5e14b4030bc68c59a1ac154fbf12d54",
   "command": "cargo run --release --bin cosm-tagg-bench",
   "profile": "release",
   "hosted": true,

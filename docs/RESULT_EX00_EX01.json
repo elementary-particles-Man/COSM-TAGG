@@ -6,6 +6,7 @@
     "cosm_os_main": "7b03cf9f651e4b16ffb4d953a0aa1a682adc4511",
     "cosm_os_previous_feature_head": "f5caeffcac0bfd6d59f431591cc1ce9aa9cf0898"
   },
+  "implementation_commit_sha": "cc4448aaa5e14b4030bc68c59a1ac154fbf12d54",
   "scope": ["EX-00", "EX-01"],
   "skills_used": ["agentic-operating-principles", "rust-verify", "S01", "S02", "S03", "S04", "S05", "S09", "S10"],
   "relay": "NOT_USED_FORBIDDEN",
@@ -43,5 +44,5 @@
     "status": "BLOCKED",
     "reason": "formal COSM-OS/DB Authority adapter and OBJ index readback runtime were not present in the authorized scope"
   },
-  "commit_sha": "reported after final commit; not self-referentially embedded"
+  "report_amendment_commit": "this document update is a separate evidence-only commit"
 }
