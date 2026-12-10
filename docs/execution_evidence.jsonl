@@ -1,0 +1,7 @@
+{"work_id":"COSM-TAGGER-EXEC-001","step":"OBS-00","command":"git status/HEAD/branch/submodule/resource inspection","status":"PASS","evidence":"COSM-TAGG main@230ae607b4f141de03b633b42ebd9fd6208cc91a; parent feature@f5caeffcac0bfd6d59f431591cc1ce9aa9cf0898; parent main@7b03cf9f651e4b16ffb4d953a0aa1a682adc4511"}
+{"work_id":"COSM-TAGGER-EXEC-001","step":"AUDIT-OLD","command":"isolated cargo test --manifest-path tuff-tagger/Cargo.toml --offline","status":"PASS","exit_code":0,"tests":6,"source":"COSM-OS@7a88f2e5cd2c804d1040bdc19316e98f81078f79"}
+{"work_id":"COSM-TAGGER-EXEC-001","step":"SLICE-CORE","command":"cargo test --all-targets","status":"PASS","exit_code":0,"tests":14}
+{"work_id":"COSM-TAGGER-EXEC-001","step":"TEST-REGRESSION","command":"cargo fmt --all -- --check; cargo check --all-targets; cargo clippy --all-targets -- -D warnings; git diff --check","status":"PASS","exit_code":0}
+{"work_id":"COSM-TAGGER-EXEC-001","step":"BENCH","command":"cargo run --release --bin cosm-tagg-bench","status":"PASS","iterations":2000,"cache_mode":"in_memory_only","native":"NOT_RUN"}
+{"work_id":"COSM-TAGGER-EXEC-001","step":"AUTHORITY","status":"BLOCKED","reason":"formal OS/DB adapter and native OBJ index readback not available in authorized scope"}
+{"work_id":"COSM-TAGGER-EXEC-001","step":"RELAY","status":"NOT_USED","reason":"explicitly forbidden by task boundary"}

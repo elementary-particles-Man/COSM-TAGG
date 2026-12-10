@@ -1,0 +1,31 @@
+{
+  "work_id": "COSM-TAGGER-EXEC-001",
+  "status": "PARTIAL",
+  "environment": {
+    "os": "Debian GNU/Linux 13",
+    "kernel": "Linux 7.3.4+deb13-amd64",
+    "rustc": "rustc 1.98.0-nightly (f20a92ec2 2026-06-07)",
+    "cargo": "cargo 1.98.0-nightly (0b1123a48 2026-06-01)",
+    "target": "x86_64-unknown-linux-gnu",
+    "cpu": "AMD Ryzen 7 5700X 8-Core Processor, 16 logical CPUs",
+    "ram_kib": 65768496
+  },
+  "commands": [
+    {"command": "cargo fmt --all -- --check", "status": "PASS", "exit_code": 0},
+    {"command": "cargo check --all-targets", "status": "PASS", "exit_code": 0},
+    {"command": "cargo test --all-targets", "status": "PASS", "exit_code": 0, "tests": 14},
+    {"command": "cargo clippy --all-targets -- -D warnings", "status": "PASS", "exit_code": 0},
+    {"command": "old tuff-tagger cargo test --offline", "status": "PASS", "exit_code": 0, "tests": 6},
+    {"command": "Authority/DB native E2E", "status": "BLOCKED", "reason": "formal adapter/runtime not connected"},
+    {"command": "physical hardware / bare-metal", "status": "NOT_RUN", "reason": "EX-01 hosted slice only"},
+    {"command": "Relay status/task/ack/test", "status": "NOT_RUN", "reason": "FORBIDDEN by task boundary"}
+  ],
+  "coverage": {
+    "format_detection": ["PNG", "JPEG+EXIF", "MP4 video/audio tracks", "JSON", "SQLite"],
+    "negative_inputs": ["fake extension", "malformed PNG", "invalid JSON", "unknown format", "audio-only unresolved"],
+    "determinism": "100 repeated inspections byte-identical",
+    "anchor_hash": "PASS",
+    "dictionary_collision_generation": "PASS",
+    "epistemic_state_separation": "NOT_RUN; semantic layer is out of EX-01"
+  }
+}

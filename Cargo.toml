@@ -1,0 +1,16 @@
+[package]
+name = "cosm-tagg"
+version = "0.1.0"
+edition = "2021"
+description = "Deterministic, authority-free RustTagger slice for COSM-OS"
+license = "MIT"
+
+[lib]
+name = "cosm_tagg"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cosm-tagg-bench"
+path = "src/bin/cosm_tagg_bench.rs"
+
+[dependencies]

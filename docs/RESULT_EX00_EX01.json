@@ -1,0 +1,47 @@
+{
+  "work_id": "COSM-TAGGER-EXEC-001",
+  "status": "PARTIAL",
+  "baseline": {
+    "cosm_tagg_initial": "230ae607b4f141de03b633b42ebd9fd6208cc91a",
+    "cosm_os_main": "7b03cf9f651e4b16ffb4d953a0aa1a682adc4511",
+    "cosm_os_previous_feature_head": "f5caeffcac0bfd6d59f431591cc1ce9aa9cf0898"
+  },
+  "scope": ["EX-00", "EX-01"],
+  "skills_used": ["agentic-operating-principles", "rust-verify", "S01", "S02", "S03", "S04", "S05", "S09", "S10"],
+  "relay": "NOT_USED_FORBIDDEN",
+  "changes": [
+    "Cargo.toml",
+    "Cargo.lock",
+    "src/lib.rs",
+    "src/bin/cosm_tagg_bench.rs",
+    ".gitignore",
+    "README.md",
+    "docs/ASSET_LEDGER.md",
+    "docs/FORMAL_REVISION_LEDGER.md",
+    "docs/CONNECTION_CONTRACT.md",
+    "docs/OLD_TAGGER_AUDIT.md",
+    "docs/TEST_RESULTS.json",
+    "docs/BENCHMARK_RESULTS.json",
+    "docs/RESULT_EX00_EX01.json",
+    "docs/REPORT_EX00_EX01.md",
+    "docs/execution_evidence.jsonl"
+  ],
+  "acceptance": {
+    "original_unchanged_and_full_recovery": "PASS for in-memory inspection; persistent recovery NOT_RUN",
+    "deterministic_repeat": "PASS",
+    "unknown_safe_noop": "PASS",
+    "authority_preserved": "PASS by absence of mutation API; native Authority E2E BLOCKED",
+    "anchor_accuracy": "PASS for source length/hash and supplied readback",
+    "dictionary_version_and_collision": "PASS",
+    "epistemic_state_separation": "NOT_RUN; semantic claims are out of EX-01",
+    "interrupt_restart_continuity": "PASS for stateless repeat; process/persistent restart NOT_RUN",
+    "failure_cause_and_before_after": "PASS in audit/report evidence",
+    "measured_mock_not_run_distinction": "PASS",
+    "relay_noninterference": "PASS; no Relay calls"
+  },
+  "formal_connection": {
+    "status": "BLOCKED",
+    "reason": "formal COSM-OS/DB Authority adapter and OBJ index readback runtime were not present in the authorized scope"
+  },
+  "commit_sha": "reported after final commit; not self-referentially embedded"
+}

@@ -55,3 +55,24 @@ COSM-OS に正式接続する、独立した Tagger 開発リポジトリです�
 - LLM/LoRA を Rust コアの必須経路にすること
 
 実装・仕様変更・正式適用は、別途承認された作業指令と受入試験に従います。
+
+## EX-00 / EX-01 現行 slice
+
+`COSM-TAGGER-EXEC-001` では、依存ゼロの Rust 2021 crate として次を実装しています。
+
+- PNG、JPEG/EXIF、MP4 の video/audio track、JSON、SQLite の magic/header/internal structure 判定
+- 未知形式・破損形式・未確定の audio-only を安全に no-op とする経路
+- SHA-256、source anchor、OBJ-ID の不透明な参照、辞書 namespace/generation/revision の保持
+- 既存 `TagPair { GroupID: u32, TagID: u32 }` の照合、別名正規化、衝突拒否、候補生成
+- confidence threshold、`max_tags`、ID発行、Authority/DB書込み、AI/LLM、永続化なし
+- Authority readback と OBJ-ID/hash 一致を検証する接続点。ただし正式 OS/DB 接続は未成立
+
+実行:
+
+```sh
+cargo test --all-targets
+cargo clippy --all-targets -- -D warnings
+cargo run --release --bin cosm-tagg-bench
+```
+
+監査・試験・未接続範囲は `docs/REPORT_EX00_EX01.md` と `docs/RESULT_EX00_EX01.json` に固定します。

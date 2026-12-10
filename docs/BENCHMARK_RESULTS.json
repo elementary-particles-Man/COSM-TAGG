@@ -1,0 +1,35 @@
+{
+  "work_id": "COSM-TAGGER-EXEC-001",
+  "status": "PASS",
+  "command": "cargo run --release --bin cosm-tagg-bench",
+  "profile": "release",
+  "hosted": true,
+  "native_baremetal": "NOT_RUN",
+  "iterations": 2000,
+  "known_input": {
+    "kind": "valid JSON in-memory bytes",
+    "input_bytes": 44,
+    "bytes_per_sec": 66010512.174,
+    "objects_per_sec": 1500238.913,
+    "p50_ns": 601,
+    "p95_ns": 641,
+    "p99_ns": 661,
+    "read_bytes": 88000
+  },
+  "unknown_input": {
+    "kind": "unrecognized in-memory bytes",
+    "input_bytes": 20,
+    "bytes_per_sec": 64565386.174,
+    "objects_per_sec": 3228269.309,
+    "p50_ns": 280,
+    "p95_ns": 281,
+    "p99_ns": 291,
+    "read_bytes": 4000
+  },
+  "peak_rss_kib": 2140,
+  "cache_mode": "in_memory_only",
+  "cold_warm_cache": "NOT_APPLICABLE_IN_MEMORY",
+  "allocations": "not instrumented",
+  "power": "NOT_MEASURED",
+  "checksum": 0
+}
