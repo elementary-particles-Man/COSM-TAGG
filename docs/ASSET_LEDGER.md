@@ -12,6 +12,7 @@
 | Tagger3 handoff | `COSM-Docs@5b9f70a74cf0466e06c25fdf791452ea3f033999` | 読取済み | 調査・設計整理として参照 |
 | TUFF-DB | `b5d2be1682a8da3fcc7c721f2221e38753b94263` | local clean | 正本ではなく実装局所資料 |
 | 共通 AGENTS/SKILLS | Rev.2、2026-11-28配置 | 読取済み | 依頼文 Rev.3は未反映として差分記録 |
+| ADMIN-004研究資料 | Google Drive document `1MbvD6ZHASP-7FsUsVWonRT1IxF1G-77SCjAcI0ckpfY` / revision `AIABs581UdaEt6Z1dTlXjcFF7DuFEqHcHveQZOIDKnGt5G9xO6400ltkYi4iLCxdPZz0mEe-SuL77Q-NokGTRwHQKaZLyfMbueYMy1c_6zw` | 参照資料として読取済み | `docs/ADMIN_004_INHERITANCE.md` に責任境界・後工程接続候補を記録。正式仕様・実装開始条件にはしない |
 | `deep-research-report (11).md` | local path 未発見 | NOT_READ | 依頼記載名のみ、内容を推測しない |
 | `deep-research-report (12).md` | local path 未発見 | NOT_READ | 依頼記載名のみ、内容を推測しない |
 
