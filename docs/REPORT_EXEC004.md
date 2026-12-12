@@ -8,7 +8,7 @@
 - `authority`: `COSM-TAGG-UPSTREAM-ACK-001`
 - `head_before`: `4131c686afdf36ddb718db5c934e0aa7921ae3fd`
 - `origin/main`（実行前）: `4131c686afdf36ddb718db5c934e0aa7921ae3fd`
-- `final_remote_head`: `4131c686afdf36ddb718db5c934e0aa7921ae3fd`
+- `final_remote_head`: `e58f25640d5d66cee05a0fa0417f82d4141249e7`（初回成果物push直後の確認値。後続の証跡修正は別コミット）
 - `operational_state`: `WAIT_UPSTREAM`
 - `formal_authority_status`: `BLOCKED`
 

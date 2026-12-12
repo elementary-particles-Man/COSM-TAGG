@@ -6,7 +6,8 @@
   "expected_head": "4131c686afdf36ddb718db5c934e0aa7921ae3fd",
   "head_before": "4131c686afdf36ddb718db5c934e0aa7921ae3fd",
   "origin_main_before": "4131c686afdf36ddb718db5c934e0aa7921ae3fd",
-  "final_remote_head": "4131c686afdf36ddb718db5c934e0aa7921ae3fd",
+  "final_remote_head": "e58f25640d5d66cee05a0fa0417f82d4141249e7",
+  "checkpoint_commit_sha": "e58f25640d5d66cee05a0fa0417f82d4141249e7",
   "ack001_inheritance": {
     "status": "PASS",
     "recorded_in": [
