@@ -1,0 +1,42 @@
+{
+  "work_id": "COSM-TAGGER-B-004",
+  "status": "PARTIAL",
+  "preserved_poc_path": "/mnt/thpdoc/dev_support/tagger_b003_poc_preserved",
+  "recovered_formal_contracts": [
+    "TagPair(GroupID:u32, TagID:u32) 8byte fixed pair, Never-Reuse",
+    "System Reserved 0x00000000..0x00000FFF, Default Semantic 0x00001000..0x00007FFF, User Free 0x80000000, HUMAN_NAME=0x0000100C",
+    "BasisDataType:u8 -> Format:u8 -> SemanticTagSet:u16[] co-existence with Canonical TagPair",
+    "Current FMC.Tag[] as authority, Tag DB as derived inverted index, Tagger as unprivileged worker"
+  ],
+  "unresolved_formal_contracts": [
+    "12 basic semantic axes full ID table",
+    "BasisFormat to Format:u8 full mapping",
+    "SemanticTagSet:u16[] to Canonical TagPair projection ([R] undecided in V3)",
+    "Official content hash readback contract and Authority adapter/runtime"
+  ],
+  "japanese_analyzer_results": {
+    "status": "BLOCKED",
+    "reason": "NO_LOCAL_JA_DICT (auto-download prohibited without prior license/source confirmation)"
+  },
+  "supplemental_oss_results": {
+    "lopdf": "NOT_RUN",
+    "calamine": "NOT_RUN",
+    "rudof": "NOT_RUN",
+    "docling.rs": "NOT_RUN"
+  },
+  "archive_guard_remaining_results": {
+    "zip": "PASS",
+    "tar": "PASS",
+    "zstd": "NOT_RUN"
+  },
+  "implementation_ready_scope": [
+    "ParserContract trait and boundary guards",
+    "infer + pulldown-cmark PageIndex2GPT Source Map observer",
+    "nom-exif Read+Seek media observer",
+    "daachorse / aho-corasick deterministic candidate matcher",
+    "zip / tar safe archive guard"
+  ],
+  "next_executable_tasks": [
+    "COSM-TAGGER-B-005: Implement deterministic RustTagger core traits and P0/P1 OSS adapters in COSM-TAGG"
+  ]
+}
