@@ -1,0 +1,25 @@
+{
+  "work_id": "COSM-TAGGER-B-005",
+  "status": "PASS",
+  "head_before": "e4380229c32480dae0c4c31157c8be6ad351d16a",
+  "implemented_adapters": [
+    "adapter-infer (infer 0.16)",
+    "adapter-markdown (pulldown-cmark 0.13 + sha2 0.10)",
+    "adapter-media (nom-exif 2.5)",
+    "adapter-dict (daachorse 1.0 + aho-corasick 1.1)",
+    "adapter-archive (zip 2.2 + tar 0.4)"
+  ],
+  "regression_tests": {
+    "core_default": "14 unit + 1 integration passed",
+    "all_features": "14 unit + 6 integration passed",
+    "clippy_all_features": "0 warnings"
+  },
+  "dependency_changes": {
+    "default_features": "none (zero-dependency core preserved)",
+    "cargo_lock_packages": 98
+  },
+  "rollback_paths": [
+    "Disable feature flags in Cargo.toml (default = [])",
+    "git revert HEAD"
+  ]
+}

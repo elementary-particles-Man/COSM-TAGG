@@ -1,5 +1,8 @@
 #![forbid(unsafe_code)]
 
+pub mod parser_contract;
+pub mod adapters;
+
 use std::collections::BTreeMap;
 use std::fmt;
 use std::io::Read;
