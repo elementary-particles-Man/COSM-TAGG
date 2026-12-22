@@ -1,0 +1,56 @@
+# OSS Acknowledgements / オープンソースへの謝辞
+
+COSM-TAGG は、公開された知識と実装を積み重ねて開発されています。各プロジェクトの著作者・貢献者・メンテナの皆様に深く感謝します。
+
+**この文書は感謝と出典の案内です。法的なLICENSE/NOTICEの再配布に代わるものではありません。** 実際の使用版、Git SHA、Cargo.lock、推移依存、辞書・モデルのライセンスを別途確認します。掲載は、各上流作者によるCOSM-TAGGの推薦・承認・提携を意味しません。
+
+## A. 現行COSM-TAGGに組み込んだライブラリ
+
+以下は `COSM-TAGG@f5a9307` の `Cargo.toml` にoptional dependencyとして登録され、B-005でAdapter化されたものです。featureを有効にしないビルドでは含まれない場合があります。
+
+| OSS | 開発元リンク | 使用目的 | 現状 |
+|---|---|---|---|
+| **infer** | https://github.com/bojand/infer | Magic byte形式推定 | 実装済み `adapter-infer` |
+| **pulldown-cmark** | https://github.com/pulldown-cmark/pulldown-cmark | Markdown構造・位置追跡 | 実装済み `adapter-markdown` |
+| **RustCrypto sha2** | https://github.com/RustCrypto/hashes | SHA-256ハッシュ | 実装済み `adapter-markdown` |
+| **nom-exif** | https://github.com/mindeng/nom-exif | EXIF・メディア属性 | 実装済み `adapter-media` |
+| **daachorse** | https://github.com/daac-tools/daachorse | 高速辞書フレーズ照合 | 実装済み `adapter-dict` |
+| **aho-corasick** | https://github.com/BurntSushi/aho-corasick | 決定論的多パターン照合 | 実装済み `adapter-dict` |
+| **zip** | https://github.com/zip-rs/zip2 | ZIP構造の安全な観測 | 実装済み `adapter-archive` |
+| **tar** | https://github.com/alexcrichton/tar-rs | TAR構造の安全な観測 | 実装済み `adapter-archive` |
+
+**重要：** ここでの「実装済み」はAdapterコードの存在とB-005の報告を意味し、全フォーマット対応、完全な安全隔離、正式COSM-OS/DB接続を意味しません。個々のライセンス原文・著作権表示は取得する固定revisionで確認し、必要に応じて別のthird-party noticesへ転記します。
+
+## B. 新規PoC・今後の導入候補（現行本体には未組込）
+
+以下にも感謝を申し上げますが、**まだCOSM-TAGGに組み込んだと主張しません。** 先に開発支援フォルダで原LICENSE、辞書・データ、依存、資源負荷を調査します。
+
+| OSS / 作者・開発コミュニティ | 上流リポジトリ | Taggerへの期待／注意 |
+|---|---|---|
+| **PDF Oxide** | https://github.com/yfedoseev/pdf_oxide | PDF抽出。MIT OR Apache-2.0、NOTICE等は個別保持 |
+| **Charabia / Meilisearch** | https://github.com/meilisearch/charabia | 多言語正規化。コードMIT、辞書の権利は別途 |
+| **Lindera** | https://github.com/lindera/lindera | 日本語形態素解析。辞書IPADIC等は別途 |
+| **Vibrato / daac-tools** | https://github.com/daac-tools/vibrato | 日本語形態素解析。辞書の権利は別途 |
+| **keyword-tools / Aki** | https://github.com/akitenkrad/rs-keyword-tools | RAKE/YAKE等のキーフレーズ抽出 |
+| **yake-rust / Kyle Fahey** | https://github.com/quesurifn/yake-rust | Rust実装のYAKE系候補 |
+| **strsim-rs / RapidFuzz community** | https://github.com/rapidfuzz/strsim-rs | 文字列距離、表記揺れ候補 |
+| **Vaporetto / daac-tools** | https://github.com/daac-tools/vaporetto | 軽量日本語分割の比較候補 |
+| **Xberg / Kreuzberg** | https://github.com/xberg-io/xberg | 統合文書解析の設計・部分クレート比較。全体採用は予定せず |
+| **docling.rs / Docling community** | https://github.com/docling-project/docling.rs | 複雑文書・表・PDF構造解析の比較候補 |
+| **gline-rs** | https://github.com/fbilhaut/gline-rs | 後工程の任意意味解析候補。現時点では小型AI関連を後回し |
+
+### 辞書・モデル・追加データに関する注意
+
+コード自体がMIT系であっても、**IPADIC、UniDic、SudachiDict、各種ONNXモデル、テストコーパス等のライセンスまでMITになるわけではありません**。事前承認なしの自動取得、LICENSE未確認の埋込、再配布条件の推測は行いません。取得後には元のLICENSE/NOTICE/著作権表示を保持します。必要に応じて `cargo deny check licenses` などで推移依存も検査します。
+
+## Contact / 著作者・権利者からのご連絡
+
+私たちは、作者の方からの著作権、ライセンス、帰属表示、著作者名、引用、名称表記、利用範囲などに関するご意見・申立てを**随時受け付けます**。
+
+**できればX（旧Twitter）の [@ParticlesJapan](https://x.com/ParticlesJapan) へのメンションでご連絡ください。** リポジトリのGitHub Issuesはアクセス権限をお持ちの方に限って利用できます（現時点でprivateです）。個々の申立てを確認し、適切な修正、表示追加、採用停止等を検討します。
+
+*We gratefully acknowledge the upstream authors. Rights holders are welcome to contact us about licensing, attribution or usage. If possible, please mention [@ParticlesJapan](https://x.com/ParticlesJapan) on X. No endorsement from upstream maintainers is implied.*
+
+---
+
+**License notice:** COSM-TAGG本体のMITライセンスは、第三者の資産へ適用範囲を拡張しません。外部OSSそのものの著作権・ライセンス・NOTICE条件を必ず優先します。
