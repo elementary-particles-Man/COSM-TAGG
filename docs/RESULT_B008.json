@@ -1,0 +1,106 @@
+{
+  "work_id": "COSM-TAGGER-B-008",
+  "status": "PARTIAL",
+  "head_before": "6a05c01054849a65b0ac636ab0d3d15017635064",
+  "integrated_pipeline": {
+    "module": "src/pipeline.rs",
+    "steps": [
+      "format_detector",
+      "structured_parser",
+      "ja_tokenizer",
+      "dict_matcher",
+      "keyphrase_extractor",
+      "fuzzy_matcher"
+    ],
+    "tracks_analyzed_and_unanalyzed_ranges": true,
+    "partial_execution_on_missing_or_failing_adapter": true
+  },
+  "tag_quality_metrics": {
+    "fixture": "test.b008 independent EN markdown fixture",
+    "tp": 3,
+    "fp": 7,
+    "fn": 0,
+    "precision": 0.3,
+    "recall": 1.0,
+    "f1": 0.462,
+    "missing_required_rate": 0.0,
+    "redundant_rate": 0.412,
+    "missing_provenance_rate": 0.0
+  },
+  "fixture_manifest": {
+    "tag_quality_fixture": "tests/b008_pipeline_and_eval_test.rs (test.b008 test-only vocab)",
+    "pdf_corpus_source": "/mnt/thpdoc/dev_support/oss-sources/pdf_oxide/tests/fixtures (9 licensed fixtures, read in-place)"
+  },
+  "pdf_corpus_results": [
+    { "file": "hello_structure.pdf", "category": "en_structure", "bytes": 2641, "state": "Confirmed", "pages": 2, "chars": 57, "elapsed_us": 5113 },
+    { "file": "multi_column_table.pdf", "category": "multi_column_table", "bytes": 1870, "state": "Confirmed", "pages": 1, "chars": 480, "elapsed_us": 7029 },
+    { "file": "merged_cell_table.pdf", "category": "merged_cell_table", "bytes": 1054, "state": "Confirmed", "pages": 1, "chars": 71, "elapsed_us": 2351 },
+    { "file": "vertical_cjk/kampo.pdf", "category": "vertical_cjk_jp", "bytes": 28241, "state": "Undetermined", "pages": 1, "chars": 0, "elapsed_us": 1995 },
+    { "file": "vertical_cjk/jo.pdf", "category": "vertical_cjk_jp2", "bytes": 3373, "state": "Confirmed", "pages": 1, "chars": 857, "elapsed_us": 7159 },
+    { "file": "encrypted_needs_password.pdf", "category": "encrypted", "bytes": 1026, "state": "Undetermined", "pages": 1, "chars": 0, "elapsed_us": 1452 },
+    { "file": "password_locked.pdf", "category": "password_locked", "bytes": 1314, "state": "Undetermined", "pages": 1, "chars": 0, "elapsed_us": 67256 },
+    { "file": "image_placements.pdf", "category": "image_placements", "bytes": 1012, "state": "Undetermined", "pages": 1, "chars": 0, "elapsed_us": 1615 },
+    { "file": "1008.3918v2.pdf", "category": "long_en_paper", "bytes": 4143486, "state": "ResourceLimitExceeded", "pages": 29, "chars": 47265, "elapsed_us": 1305928 }
+  ],
+  "japanese_analyzer_comparison": {
+    "baseline": "vibrato 0.5.3 + ipadic-mecab-2_7_0 (PASS offline + corrupt-dict isolation)",
+    "deferred": ["vaporetto", "lindera", "charabia (default-features=false)"]
+  },
+  "adopted_oss": [
+    "infer 0.16",
+    "pulldown-cmark 0.13",
+    "sha2 0.10",
+    "nom-exif 2.5",
+    "daachorse 1.0",
+    "aho-corasick 1.1",
+    "zip 2.2",
+    "tar 0.4",
+    "strsim 0.11.1",
+    "yake-rust 1.0.3",
+    "pdf_oxide 0.3.78 (crates.io; staged git affb3356)",
+    "vibrato 0.5.3 + zstd 0.13.6 (BSD-3-Clause)"
+  ],
+  "deferred_oss": ["vaporetto", "lindera", "charabia", "calamine", "quick-xml", "mail-parser"],
+  "license_audit_results": {
+    "platform_audited": "x86_64-unknown-linux-gnu",
+    "platforms_not_audited": ["windows", "macos", "android", "wasm"],
+    "corrections": {
+      "zstd": "BSD-3-Clause (corrected from B-007 MIT note)",
+      "zstd-sys": "BSD-3-Clause AND BSD-2-Clause (C FFI)"
+    },
+    "triple_licensed_selected_mit_or_apache2": ["slog 2.8.3", "slog-async 2.8.0", "slog-term 2.9.2"],
+    "gpl_agpl_lgpl_sspl_missing": 0
+  },
+  "offline_execution_results": "PASS (cargo --offline AND Linux unshare -r -n network-namespace isolated test run)",
+  "resource_boundary_results": {
+    "pdf_panics": 0,
+    "pdf_raw_byte_range_leaks": 0,
+    "long_pdf_capped_at_max_pages": 16,
+    "corrupt_vibrato_dict": "Err returned gracefully",
+    "panic_isolation": "PASS (unwind only; OOM/abort isolation NOT tested)"
+  },
+  "determinism_results": {
+    "integrated_pipeline_1000x": "PASS (byte-equal struct equality)"
+  },
+  "regression_tests": {
+    "no_default_features": "16 unit + 1 integration PASS (--offline)",
+    "all_features_unshare_net": "16 unit + 6 B-005 + 4 B-007 + 3 B-008 = 29 PASS",
+    "clippy_all_features": "0 warnings"
+  },
+  "dependency_changes": {
+    "new_dependencies": "none (pipeline and quality metrics are zero-dependency core)",
+    "default_features": "none"
+  },
+  "rollback_paths": ["git revert HEAD", "disable optional feature flags in Cargo.toml"],
+  "remaining_blocked_items": [
+    "Side-by-side JA benchmark: vaporetto vs lindera vs charabia vs vibrato",
+    "vertical_cjk/kampo.pdf zero-char extraction investigation",
+    "cargo-deny binary installation for automated CI-style license/advisory check",
+    "Formal COSM-OS/DB Authority and 12-axis classification contract (WAIT_UPSTREAM)"
+  ],
+  "next_executable_tasks": [
+    "Benchmark vaporetto, lindera, and charabia (default-features=false) on shared JA technical fixtures",
+    "Investigate vertical_cjk/kampo.pdf CMap handling and re-test pdf_oxide 0.3.79 once published to crates.io",
+    "Design non-truncating presentation/grouping rules to reduce redundant_rate without losing recall"
+  ]
+}

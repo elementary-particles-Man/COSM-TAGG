@@ -21,7 +21,7 @@ COSM-TAGG は、公開された知識と実装を積み重ねて開発されて�
 | **strsim** | https://github.com/rapidfuzz/strsim-rs | 文字列距離・表記揺れ候補（0.11.1, MIT, `186d59bb`） | 実装済み `adapter-fuzzy` (B-007) |
 | **yake-rust** | https://github.com/quesurifn/yake-rust | 統計的キーフレーズ抽出（1.0.3, MIT, `af346ef7`） | 実装済み `adapter-yake` (B-007) |
 | **pdf_oxide** | https://github.com/yfedoseev/pdf_oxide | PDFテキスト・論理座標抽出（0.3.78 crates.io; staged git `affb3356`, MIT OR Apache-2.0 + `NOTICE`） | 実装済み `adapter-pdf` (B-007) |
-| **vibrato** | https://github.com/daac-tools/vibrato | オフライン日本語形態素解析（0.5.3, MIT OR Apache-2.0, `45c7570c`）+ `zstd` 0.13 (MIT) | 実装済み `adapter-vibrato` (B-007) |
+| **vibrato** | https://github.com/daac-tools/vibrato | オフライン日本語形態素解析（0.5.3, MIT OR Apache-2.0, `45c7570c`）+ `zstd` 0.13.6 (`BSD-3-Clause`; `zstd-sys` `BSD-3-Clause AND BSD-2-Clause`) | 実装済み `adapter-vibrato` (B-007) |
 
 ### 外部辞書資産（コード非同梱・ローカル固定検証済）
 

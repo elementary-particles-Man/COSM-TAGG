@@ -3,6 +3,7 @@
 pub mod parser_contract;
 pub mod adapters;
 pub mod tag_quality;
+pub mod pipeline;
 
 use std::collections::BTreeMap;
 use std::fmt;

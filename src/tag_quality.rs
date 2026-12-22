@@ -119,6 +119,114 @@ pub fn consolidate_candidates(
     out
 }
 
+/// Independent ground-truth expectation for quality evaluation (T-002).
+/// MUST be authored independently, never reverse-generated from Tagger output.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct QualityExpectation {
+    pub required_labels: Vec<String>,
+    pub allowed_labels: Vec<String>,
+    pub forbidden_labels: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct QualityMetrics {
+    pub tp: usize,
+    pub fp: usize,
+    pub fn_count: usize,
+    pub precision: f64,
+    pub recall: f64,
+    pub f1: f64,
+    pub missing_required_rate: f64,
+    pub redundant_rate: f64,
+    pub missing_provenance_rate: f64,
+}
+
+/// Computes Precision, Recall, F1, missing_required_rate, redundant_rate, and
+/// missing_provenance_rate against an independent `QualityExpectation`.
+pub fn evaluate_quality(
+    candidates: &[ControlledTagCandidate],
+    expectation: &QualityExpectation,
+) -> QualityMetrics {
+    use std::collections::BTreeSet;
+
+    let required: BTreeSet<String> = expectation
+        .required_labels
+        .iter()
+        .map(|s| normalize_label(s))
+        .filter(|s| !s.is_empty())
+        .collect();
+    let allowed: BTreeSet<String> = expectation
+        .allowed_labels
+        .iter()
+        .map(|s| normalize_label(s))
+        .filter(|s| !s.is_empty())
+        .collect();
+    let forbidden: BTreeSet<String> = expectation
+        .forbidden_labels
+        .iter()
+        .map(|s| normalize_label(s))
+        .filter(|s| !s.is_empty())
+        .collect();
+
+    let produced: BTreeSet<String> = candidates
+        .iter()
+        .map(|c| c.normalized_label.clone())
+        .collect();
+
+    let tp = required.intersection(&produced).count();
+    let fn_count = required.difference(&produced).count();
+    let forbidden_hits = forbidden.intersection(&produced).count();
+    let extra_unlisted = produced
+        .iter()
+        .filter(|lbl| !required.contains(*lbl) && !allowed.contains(*lbl) && !forbidden.contains(*lbl))
+        .count();
+    let fp = forbidden_hits + extra_unlisted;
+
+    let precision = if tp + fp == 0 {
+        1.0
+    } else {
+        tp as f64 / (tp + fp) as f64
+    };
+    let recall = if tp + fn_count == 0 {
+        1.0
+    } else {
+        tp as f64 / (tp + fn_count) as f64
+    };
+    let f1 = if precision + recall == 0.0 {
+        0.0
+    } else {
+        2.0 * precision * recall / (precision + recall)
+    };
+    let missing_required_rate = if required.is_empty() {
+        0.0
+    } else {
+        fn_count as f64 / required.len() as f64
+    };
+    let redundant_rate = if produced.is_empty() {
+        0.0
+    } else {
+        extra_unlisted as f64 / produced.len() as f64
+    };
+    let missing_prov = candidates.iter().filter(|c| c.provenances.is_empty()).count();
+    let missing_provenance_rate = if candidates.is_empty() {
+        0.0
+    } else {
+        missing_prov as f64 / candidates.len() as f64
+    };
+
+    QualityMetrics {
+        tp,
+        fp,
+        fn_count,
+        precision,
+        recall,
+        f1,
+        missing_required_rate,
+        redundant_rate,
+        missing_provenance_rate,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
