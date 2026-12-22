@@ -65,8 +65,20 @@ pub fn consolidate_candidates(
         if normalized.is_empty() {
             continue;
         }
+        // Resolve & demote BEFORE grouping so unmatched ConfirmedObservation merges
+        // cleanly with UnresolvedCandidate of the same label regardless of input order.
+        let effective_origin = match cand.origin {
+            CandidateOrigin::ConfirmedObservation => {
+                if vocab.and_then(|v| v.resolve(&normalized)).is_some() {
+                    CandidateOrigin::ConfirmedObservation
+                } else {
+                    CandidateOrigin::UnresolvedCandidate
+                }
+            }
+            other => other,
+        };
         grouped
-            .entry((cand.origin, normalized))
+            .entry((effective_origin, normalized))
             .or_default()
             .push(cand.provenance);
     }
@@ -90,23 +102,19 @@ pub fn consolidate_candidates(
                 ))
         });
 
-        let exact_tag = vocab.and_then(|v| v.resolve(&normalized_label));
-        let dict_version = vocab.map(|v| v.version().clone());
-        let (final_origin, resolved_tag) = match (origin, exact_tag) {
-            (CandidateOrigin::ConfirmedObservation, Some(tag)) => {
-                (CandidateOrigin::ConfirmedObservation, Some(tag))
+        let (resolved_tag, dict_version) = match origin {
+            CandidateOrigin::ConfirmedObservation => {
+                let tag = vocab.and_then(|v| v.resolve(&normalized_label));
+                let ver = tag.as_ref().and_then(|_| vocab.map(|v| v.version().clone()));
+                (tag, ver)
             }
-            (CandidateOrigin::ConfirmedObservation, None) => {
-                (CandidateOrigin::UnresolvedCandidate, None)
-            }
-            // Never silently promote statistical or unresolved candidates to ConfirmedObservation,
-            // and never attach a resolved TagPair to non-confirmed origins.
-            (other_origin, _) => (other_origin, None),
+            // Never attach resolved TagPair or misleading dict_version to non-confirmed origins.
+            _ => (None, None),
         };
 
         out.push(ControlledTagCandidate {
             normalized_label,
-            origin: final_origin,
+            origin,
             resolved_tag,
             dict_version,
             provenances,
@@ -133,8 +141,12 @@ pub struct QualityMetrics {
     pub tp: usize,
     pub fp: usize,
     pub fn_count: usize,
+    pub forbidden_hits: usize,
+    pub extra_unlisted: usize,
     pub precision: f64,
+    pub precision_defined: bool,
     pub recall: f64,
+    pub recall_defined: bool,
     pub f1: f64,
     pub missing_required_rate: f64,
     pub redundant_rate: f64,
@@ -182,13 +194,15 @@ pub fn evaluate_quality(
         .count();
     let fp = forbidden_hits + extra_unlisted;
 
-    let precision = if tp + fp == 0 {
-        1.0
+    let precision_defined = tp + fp > 0;
+    let recall_defined = tp + fn_count > 0;
+    let precision = if !precision_defined {
+        0.0
     } else {
         tp as f64 / (tp + fp) as f64
     };
-    let recall = if tp + fn_count == 0 {
-        1.0
+    let recall = if !recall_defined {
+        0.0
     } else {
         tp as f64 / (tp + fn_count) as f64
     };
@@ -218,8 +232,12 @@ pub fn evaluate_quality(
         tp,
         fp,
         fn_count,
+        forbidden_hits,
+        extra_unlisted,
         precision,
+        precision_defined,
         recall,
+        recall_defined,
         f1,
         missing_required_rate,
         redundant_rate,

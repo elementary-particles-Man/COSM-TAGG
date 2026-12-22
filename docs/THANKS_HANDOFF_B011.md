@@ -1,0 +1,33 @@
+# COSM-OS `THANKS.md` 統括引継ぎ情報（COSM-TAGG B-011）
+
+親リポジトリ `COSM-OS` は直接変更せず、統括側で `THANKS.md` へ転記するための確定情報のみ整理します。
+
+## COSM-TAGG 本体ライセンス（実本文確認済）
+- `COSM-TAGG/LICENSE`: **MIT License**（`Copyright (c) 2026 elementary-particles-Man`）
+  - ※ B-011 時点で通常の MIT License 本文であり、`MIT+NC` ではありません。
+
+## 組み込み済み外部 OSS（optional feature）
+
+| ライブラリ / 開発元 | 版 / 固定参照 | 原ライセンス | 用途 |
+|---|---|---|---|
+| **infer** (`bojand/infer`) | `0.16` | MIT | Magic byte 形式推定 (`adapter-infer`) |
+| **pulldown-cmark** (`pulldown-cmark/pulldown-cmark`) | `0.13` | MIT | Markdown 構造・位置 (`adapter-markdown`) |
+| **sha2** (`RustCrypto/hashes`) | `0.10` | MIT OR Apache-2.0 | SHA-256 (`adapter-markdown`) |
+| **nom-exif** (`mindeng/nom-exif`) | `2.5` (`Cargo.lock 2.8.1`) | MIT | EXIF・メディア属性 (`adapter-media`) |
+| **daachorse** (`daac-tools/daachorse`) | `1.0` | MIT OR Apache-2.0 | Double-Array Trie 照合 (`adapter-dict`) |
+| **aho-corasick** (`BurntSushi/aho-corasick`) | `1.1` | Unlicense OR MIT | 多パターン照合 (`adapter-dict`) |
+| **zip** (`zip-rs/zip2`) | `2.2` (`Cargo.lock 2.6.1`) | MIT | ZIP 構造観測 (`adapter-archive`) |
+| **tar** (`alexcrichton/tar-rs`) | `0.4` | MIT OR Apache-2.0 | TAR 構造観測 (`adapter-archive`) |
+| **strsim** (`rapidfuzz/strsim-rs`) | `0.11.1` (`186d59bb`) | MIT | 文字列類似度 (`adapter-fuzzy`) |
+| **yake-rust** (`quesurifn/yake-rust`) | `1.0.3` (`af346ef7`) | MIT | 統計的キーフレーズ抽出 (`adapter-yake`) |
+| **pdf_oxide** (`yfedoseev/pdf_oxide`) | `0.3.78` (`affb3356` git) | MIT OR Apache-2.0 + `NOTICE` | PDF テキスト・論理座標 (`adapter-pdf`) |
+| **md-5** (`RustCrypto/hashes`) | `0.11.0` | MIT OR Apache-2.0 | `pdf_oxide` RC4 読取用 (`legacy-crypto`) |
+| **vibrato** (`daac-tools/vibrato`) | `0.5.3` (`45c7570c`) | MIT OR Apache-2.0 | オフライン日本語形態素解析 (`adapter-vibrato`) |
+| **zstd** / **zstd-sys** | `0.13.6` / `2.2.0+zstd.1.6.0` | `BSD-3-Clause` / `BSD-3-Clause AND BSD-2-Clause` | 辞書展開（C FFI 含む） |
+
+## 外部辞書・第三者 NOTICE
+- **ipadic-mecab-2_7_0**（`daac-tools/vibrato` v0.5.0 release, archive SHA-256 `4764f983...`, dict SHA-256 `82a6da70...`）: NAIST + ICOT Free Software + LegalOn Technologies, Inc.（BCCWJ CORE data connection id remapping 注記を保持）
+- **pdf_oxide `NOTICE`**: Adobe CMap / Glyph List (BSD-3-Clause), Core 14 AFM font metrics notice, `TRADEMARKS.md`
+
+## 権利者・著作者からの連絡窓口
+- X（旧Twitter）: [@ParticlesJapan](https://x.com/ParticlesJapan)（日英併記・随時受付）

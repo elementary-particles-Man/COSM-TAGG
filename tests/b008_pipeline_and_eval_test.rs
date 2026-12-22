@@ -170,9 +170,11 @@ fn real_pdf_corpus_evaluation_no_panic_no_byte_range_confusion() {
     use cosm_tagg::parser_contract::{run_isolated_slice, ResourceLimits};
 
     let root = Path::new("/mnt/thpdoc/dev_support/oss-sources/pdf_oxide/tests/fixtures");
-    if !root.exists() {
-        return;
-    }
+    assert!(
+        root.exists(),
+        "required PDF fixture root missing (no vacuous pass): {}",
+        root.display()
+    );
 
     let adapter = PdfOxideAdapter::new(16);
     let limits = ResourceLimits::default();
@@ -190,9 +192,7 @@ fn real_pdf_corpus_evaluation_no_panic_no_byte_range_confusion() {
 
     for (rel, label) in cases {
         let p = root.join(rel);
-        if !p.exists() {
-            continue;
-        }
+        assert!(p.exists(), "required PDF fixture missing: {}", p.display());
         let bytes = fs::read(&p).expect("read pdf fixture");
         let start = Instant::now();
         let obs = run_isolated_slice(&adapter, &bytes, &limits);
@@ -223,6 +223,9 @@ fn real_pdf_corpus_evaluation_no_panic_no_byte_range_confusion() {
 #[test]
 fn vibrato_rejects_corrupt_dict_gracefully() {
     use cosm_tagg::adapters::ja_vibrato::VibratoAdapter;
-    let res = VibratoAdapter::from_zst_reader(&b"not-a-valid-zst-dict"[..], "bad", "0000");
-    assert!(res.is_err());
+    let err = match VibratoAdapter::from_zst_reader(&b"not-a-valid-zst-dict"[..], "bad", "0000") {
+        Ok(_) => panic!("corrupt zst dict must be rejected"),
+        Err(e) => e,
+    };
+    assert!(!err.trim().is_empty(), "error detail must be non-empty");
 }

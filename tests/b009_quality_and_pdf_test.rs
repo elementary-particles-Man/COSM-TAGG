@@ -185,9 +185,11 @@ fn b009_pdf_legacy_crypto_and_partial_page_tracking() {
     use cosm_tagg::parser_contract::{run_isolated_slice, ResourceLimits};
 
     let root = Path::new("/mnt/thpdoc/dev_support/oss-sources/pdf_oxide/tests/fixtures");
-    if !root.exists() {
-        return;
-    }
+    assert!(
+        root.exists(),
+        "required PDF fixture root missing (no vacuous pass): {}",
+        root.display()
+    );
 
     let adapter = PdfOxideAdapter::new(16);
     let limits = ResourceLimits::default();

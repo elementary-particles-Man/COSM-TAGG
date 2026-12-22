@@ -1,0 +1,54 @@
+{
+  "work_id": "COSM-TAGGER-B-011",
+  "status": "PARTIAL",
+  "head_before": "061df7827a663bb27a49223752471d3251623038",
+  "test_validity_audit": {
+    "vacuous_pass_removed_in": ["tests/b008_pipeline_and_eval_test.rs", "tests/b009_quality_and_pdf_test.rs"],
+    "vacuous_pass": 0
+  },
+  "actual_pass_fail_skip_not_run_counts": {
+    "no_default_features": { "pass": 21, "fail": 0, "skip": 0 },
+    "all_features_unshare_net": { "pass": 37, "fail": 0, "skip": 0 },
+    "not_run": ["vaporetto/lindera/charabia benchmark", "cargo-deny binary", "office/xml/html/eml/epub adapters"]
+  },
+  "glimmer_findings_and_fixes": [
+    "FIXED: consolidate_candidates now resolves and demotes unmatched ConfirmedObservation before grouping; dict_version cleared on non-confirmed origins.",
+    "FIXED: evaluate_quality adds precision_defined, recall_defined, forbidden_hits, extra_unlisted (no vacuous 1.0 on empty expectations).",
+    "FIXED: vibrato_rejects_corrupt_dict_gracefully asserts non-empty error detail.",
+    "FIXED: b008/b009 PDF tests assert fixture existence instead of early return."
+  ],
+  "candidate_order_independence": "PASS (6 permutations of 3 candidates produce identical merged output with zero provenance loss)",
+  "pdf_extraction_difference_analysis": {
+    "file": "vertical_cjk/kampo.pdf",
+    "pdf_oxide_chars": 3884,
+    "pdf_oxide_non_ws_chars": 2634,
+    "pdf_oxide_newlines": 0,
+    "pdf_oxide_fffd": 0,
+    "pdftotext_chars": 4171,
+    "pdftotext_non_ws_chars": 2635,
+    "pdftotext_newlines": 1459,
+    "pdftotext_fffd": 0,
+    "non_ws_char_diff": -1,
+    "key_japanese_terms_recall": "5/5 (100%)"
+  },
+  "license_audit_results": {
+    "cosm_tagg_license_verified": "Standard MIT License (Copyright (c) 2026 elementary-particles-Man; NOT MIT+NC)",
+    "cargo_deny_status": "NOT_INSTALLED (error: no such command: deny)",
+    "thanks_handoff_doc": "docs/THANKS_HANDOFF_B011.md"
+  },
+  "offline_execution_results": "PASS (cargo --offline + Linux unshare -r -n)",
+  "determinism_results": "PASS (1000x integrated pipeline + 6-permutation consolidation)",
+  "dependency_changes": "none (zero-dependency core preserved)",
+  "rollback_paths": ["git revert HEAD"],
+  "remaining_blocked_items": [
+    "Vaporetto/Lindera/Charabia vs Vibrato side-by-side benchmark",
+    "cargo-deny binary installation",
+    "office_oxide/calamine/quick-xml/mail-parser optional adapters",
+    "Formal COSM-OS/DB Authority and BASIS attribute binding (WAIT_UPSTREAM)"
+  ],
+  "next_executable_tasks": [
+    "Run isolated JA analyzer comparison benchmark",
+    "Evaluate direct office_oxide / quick-xml optional adapters",
+    "Install cargo-deny for automated CI-style license/advisory gates"
+  ]
+}
