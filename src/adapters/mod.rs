@@ -12,3 +12,15 @@ pub mod dict_matcher;
 
 #[cfg(feature = "adapter-archive")]
 pub mod archive_guard;
+
+#[cfg(feature = "adapter-fuzzy")]
+pub mod fuzzy_strsim;
+
+#[cfg(feature = "adapter-yake")]
+pub mod keyword_yake;
+
+#[cfg(feature = "adapter-pdf")]
+pub mod pdf_extract;
+
+#[cfg(feature = "adapter-vibrato")]
+pub mod ja_vibrato;

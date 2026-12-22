@@ -10,9 +10,14 @@ COSM-TAGG は COSM のデータ分類・タグ候補生成を担う Rust プロ�
 ## 現在の到達点
 
 - 基盤：Rust 2021 / `cosm-tagg` / `default = []`。既存コアはゼロ外部依存を維持します。
-- B-005：`ParserContract`、境界ガード、および下記5群のoptional OSS Adapterを実装済み。実施報告は `docs/REPORT_B005.md`、機械可読結果は `docs/RESULT_B005.json`。
-- B-005報告値：コアの既存単体テスト14件、全featureで追加統合テスト6件、合計20件PASS、Clippy警告0件。**本READMEの更新時にテストを再実行した値ではありません。**
-- 未実装／未確定：正式COSM-OS/DB Authority接続、12基本意味軸の未確定ID表、三段分類とCanonical TagPairの正式変換、PDF・日本語形態素解析・統計的キーフレーズ抽出の本体統合、任意AI意味解析。
+- B-005：`ParserContract`、境界ガード、および5群のoptional OSS Adapterを実装済み（`docs/REPORT_B005.md`）。
+- B-007：以下を追加実装・検証済み（`docs/REPORT_B007.md` / `docs/RESULT_B007.json`）。
+  - `src/tag_quality.rs`（ゼロ依存タグ品質制御基盤：確定観測・統計的候補・未確定候補の分離、出典保持重複統合、TagID非発行、top-K/閾値切捨てなし）
+  - `adapter-fuzzy`（`strsim` 0.11.1）、`adapter-yake`（`yake-rust` 1.0.3）、`adapter-pdf`（`pdf_oxide` 0.3.78, `default-features = false`）、`adapter-vibrato`（`vibrato` 0.5.3 + `zstd` 0.13, 実行時ダウンロードなし・ローカル固定IPADICでオフライン動作確認）
+  - 推移依存ライセンス監査：`x86_64-unknown-linux-gnu` / `all-adapters` 全242クレート中 GPL/AGPL/LGPL/MISSING ゼロ（`slog`系3件は `MPL-2.0 OR MIT OR Apache-2.0`）。
+  - 不採用：`rs-keyword-tools`（実行時の辞書自動ダウンロード＋`reqwest`/`tokio` 必須依存のため）。
+- テスト：`--offline --no-default-features`（15 unit + 1 integration PASS）、`--offline --all-features`（15 unit + 6 B-005 + 4 B-007 = 25 PASS）、Clippy 0警告。
+- 未実装／未確定：正式COSM-OS/DB Authority接続、12基本意味軸の未確定ID表、三段分類とCanonical TagPairの正式変換、`charabia` / `lindera` / `vaporetto` 本体統合比較、任意AI意味解析。
 - 系列Aは `WAIT_UPSTREAM`、系列Bを独立して進めます。既存の結果・正式契約・未確認事項を勝手に改訂しません。
 
 ## 設計原則
@@ -35,10 +40,12 @@ COSM-TAGG は COSM のデータ分類・タグ候補生成を担う Rust プロ�
        ├─ メディア属性       nom-exif                      [B-005 実装]
        ├─ 辞書フレーズ照合   daachorse + aho-corasick      [B-005 実装]
        ├─ 書庫観測           zip + tar                     [B-005 実装]
-       ├─ PDF解析            pdf_oxide 等                 [dev_support 取得済 / PoC予定]
-       ├─ 日本語・多言語     charabia / lindera / vibrato / vaporetto [dev_support 取得済 / PoC予定]
-       ├─ キーフレーズ抽出   rs-keyword-tools / yake-rust [dev_support 取得済 / PoC予定]
-       └─ 表記揺れ照合       strsim-rs                    [dev_support 取得済 / PoC予定]
+       ├─ PDF解析            pdf_oxide (0.3.78)            [B-007 実装 / adapter-pdf]
+       ├─ 日本語形態素解析   vibrato (0.5.3) + 固定IPADIC  [B-007 実装 / adapter-vibrato]
+       ├─ 多言語・比較候補   charabia / lindera / vaporetto [dev_support 取得済 / PoC予定]
+       ├─ キーフレーズ抽出   yake-rust (1.0.3)             [B-007 実装 / adapter-yake]
+       ├─ 統計抽出不採用     rs-keyword-tools              [B-007 不採用: 実行時DL依存]
+       └─ 表記揺れ照合       strsim-rs (0.11.1)            [B-007 実装 / adapter-fuzzy]
                   ↓
         出典・原本位置・Revision付き候補
                   ↓

@@ -116,13 +116,29 @@ for repo in "${REPOS[@]}"; do
           git -C "$tmp/source" checkout --detach "$sha" >/dev/null
           if [[ ! -e "$dest" && ! -L "$dest" ]]; then
             # mv -T -n protects existing checkout if another process created it.
-            mv -T -n "$tmp/source" "$dest"
-            if [[ -d "$dest/.git" ]]; then
-              licenses="$(find "$dest" -maxdepth 2 -path "$dest/.git" -prune -o -type f \
-                \( -iname 'LICENSE*' -o -iname 'COPYING*' -o -iname 'NOTICE*' \) \
-                -printf '%P\n' | LC_ALL=C sort | paste -sd, -)"
-              printf '%s\t%s\t%s\t%s\n' "$url" "$sha" "$dest" "${licenses:-NOT_FOUND_VERIFY_MANUALLY}" >> "$MANIFEST"
-              printf 'STAGED %s @ %s (license: %s)\n' "$name" "$sha" "${licenses:-NOT_FOUND}"
+            if mv -T -n "$tmp/source" "$dest" 2>/dev/null; then
+              if [[ -d "$dest/.git" ]]; then
+                licenses="$(find "$dest" -maxdepth 2 -path "$dest/.git" -prune -o -type f \
+                  \( -iname 'LICENSE*' -o -iname 'COPYING*' -o -iname 'NOTICE*' \) \
+                  -printf '%P\n' | LC_ALL=C sort | paste -sd, -)"
+                # Reject tabs/newlines in manifest fields to keep TSV intact.
+                clean_licenses="${licenses//$'\t'/ }"
+                clean_licenses="${clean_licenses//$'\n'/ }"
+                if command -v flock >/dev/null 2>&1; then
+                  {
+                    flock 9
+                    if ! grep -Fqx "$(printf '%s\t%s\t%s\t%s' "$url" "$sha" "$dest" "${clean_licenses:-NOT_FOUND_VERIFY_MANUALLY}")" "$MANIFEST"; then
+                      printf '%s\t%s\t%s\t%s\n' "$url" "$sha" "$dest" "${clean_licenses:-NOT_FOUND_VERIFY_MANUALLY}" >> "$MANIFEST"
+                    fi
+                  } 9>>"$MANIFEST"
+                else
+                  printf '%s\t%s\t%s\t%s\n' "$url" "$sha" "$dest" "${clean_licenses:-NOT_FOUND_VERIFY_MANUALLY}" >> "$MANIFEST"
+                fi
+                printf 'STAGED %s @ %s (license: %s)\n' "$name" "$sha" "${clean_licenses:-NOT_FOUND}"
+                ok=true
+              fi
+            elif [[ -e "$dest" || -L "$dest" ]]; then
+              printf 'SKIP existing (created concurrently): %s\n' "$dest"
               ok=true
             fi
           fi

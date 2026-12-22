@@ -20,12 +20,20 @@ adapter-markdown = ["dep:pulldown-cmark", "dep:sha2"]
 adapter-media = ["dep:nom-exif"]
 adapter-dict = ["dep:daachorse", "dep:aho-corasick"]
 adapter-archive = ["dep:zip", "dep:tar"]
+adapter-fuzzy = ["dep:strsim"]
+adapter-yake = ["dep:yake-rust"]
+adapter-pdf = ["dep:pdf_oxide"]
+adapter-vibrato = ["dep:vibrato", "dep:zstd"]
 all-adapters = [
     "adapter-infer",
     "adapter-markdown",
     "adapter-media",
     "adapter-dict",
     "adapter-archive",
+    "adapter-fuzzy",
+    "adapter-yake",
+    "adapter-pdf",
+    "adapter-vibrato",
 ]
 
 [dependencies]
@@ -37,3 +45,8 @@ daachorse = { version = "1.0", optional = true }
 aho-corasick = { version = "1.1", optional = true }
 zip = { version = "2.2", default-features = false, features = ["deflate"], optional = true }
 tar = { version = "0.4", optional = true }
+strsim = { version = "0.11.1", optional = true }
+yake-rust = { version = "1.0.3", optional = true }
+pdf_oxide = { version = "0.3.78", default-features = false, optional = true }
+vibrato = { version = "0.5.3", optional = true }
+zstd = { version = "0.13", optional = true }

@@ -18,6 +18,18 @@ COSM-TAGG は、公開された知識と実装を積み重ねて開発されて�
 | **aho-corasick** | https://github.com/BurntSushi/aho-corasick | 決定論的多パターン照合 | 実装済み `adapter-dict` |
 | **zip** | https://github.com/zip-rs/zip2 | ZIP構造の安全な観測 | 実装済み `adapter-archive` |
 | **tar** | https://github.com/alexcrichton/tar-rs | TAR構造の安全な観測 | 実装済み `adapter-archive` |
+| **strsim** | https://github.com/rapidfuzz/strsim-rs | 文字列距離・表記揺れ候補（0.11.1, MIT, `186d59bb`） | 実装済み `adapter-fuzzy` (B-007) |
+| **yake-rust** | https://github.com/quesurifn/yake-rust | 統計的キーフレーズ抽出（1.0.3, MIT, `af346ef7`） | 実装済み `adapter-yake` (B-007) |
+| **pdf_oxide** | https://github.com/yfedoseev/pdf_oxide | PDFテキスト・論理座標抽出（0.3.78 crates.io; staged git `affb3356`, MIT OR Apache-2.0 + `NOTICE`） | 実装済み `adapter-pdf` (B-007) |
+| **vibrato** | https://github.com/daac-tools/vibrato | オフライン日本語形態素解析（0.5.3, MIT OR Apache-2.0, `45c7570c`）+ `zstd` 0.13 (MIT) | 実装済み `adapter-vibrato` (B-007) |
+
+### 外部辞書資産（コード非同梱・ローカル固定検証済）
+
+| 辞書 | 配布元 | SHA-256（archive / `system.dic.zst`） | 著作権・NOTICE |
+|---|---|---|---|
+| **ipadic-mecab-2_7_0** | `daac-tools/vibrato` v0.5.0 release (`7,704,680 bytes`) | archive: `4764f983b7c3a9e1cb6a5ee945e00558efd812980e0dad61224f63ee3b0475d9` / dict: `82a6da70bb4a17be70f20ff44f650f9ad1d2b0b4fcb2f39c17fc797f92d0ab75` | NAIST + ICOT Free Software + LegalOn Technologies, Inc.。`COPYING` / `NOTICE`（BCCWJ CORE dataによるconnection id remapping注記）を保全 |
+
+`pdf_oxide` の `NOTICE`（Adobe CMap/CID-to-Unicode & Glyph List [BSD-3-Clause]、Core 14 AFM font metrics notice、`TRADEMARKS.md`）を別途保全対象とします。
 
 **重要：** ここでの「実装済み」はAdapterコードの存在とB-005の報告を意味し、全フォーマット対応、完全な安全隔離、正式COSM-OS/DB接続を意味しません。個々のライセンス原文・著作権表示は取得する固定revisionで確認し、必要に応じて別のthird-party noticesへ転記します。
 

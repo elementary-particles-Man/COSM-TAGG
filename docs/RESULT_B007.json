@@ -1,0 +1,98 @@
+{
+  "work_id": "COSM-TAGGER-B-007",
+  "status": "PARTIAL",
+  "head_before": "9063af7a54228efe479c90bb64d954631bdd7f24",
+  "adopted_oss": [
+    { "name": "strsim", "version": "0.11.1", "staged_sha": "186d59bb71c7797915f9113f86489c9a4bf4268a", "feature": "adapter-fuzzy", "license": "MIT" },
+    { "name": "yake-rust", "version": "1.0.3", "staged_sha": "af346ef7c7336e899c6fec43e6448c34c928bd2f", "feature": "adapter-yake", "license": "MIT" },
+    { "name": "pdf_oxide", "version": "0.3.78 (crates.io)", "staged_sha": "affb3356d5ea5640f6bb4af884955d0f712deb19", "feature": "adapter-pdf", "license": "MIT OR Apache-2.0 (+ NOTICE)" },
+    { "name": "vibrato", "version": "0.5.3", "staged_sha": "45c7570c240a2a4b1f03e1320a5dfd277c690e94", "feature": "adapter-vibrato", "license": "MIT OR Apache-2.0 (+ zstd 0.13 MIT)" }
+  ],
+  "rejected_or_blocked_oss": [
+    { "name": "rs-keyword-tools", "staged_sha": "ac87155939ecabff6c8e1cea16cf68a29873bfb6", "status": "REJECTED", "reason": "runtime auto-download of ~66MB MeCab dictionary and unconditional reqwest/tokio dependencies" },
+    { "name": "charabia", "staged_sha": "bc63b9860434f06cf78b51bb0eab00aaefb69f15", "status": "DEFERRED", "reason": "comparison pending after vibrato IPADIC baseline" },
+    { "name": "lindera", "staged_sha": "d69797e4dea10be41563159a614c7b3acd4a1ee6", "status": "DEFERRED", "reason": "comparison pending after vibrato IPADIC baseline" },
+    { "name": "vaporetto", "staged_sha": "ea801a5fe05fb81d60339f88c7f739ca0cbd71ff", "status": "DEFERRED", "reason": "comparison pending after vibrato IPADIC baseline" }
+  ],
+  "license_audit_results": {
+    "method": "cargo metadata --offline --features all-adapters --filter-platform x86_64-unknown-linux-gnu",
+    "cargo_lock_packages": 274,
+    "linux_all_adapters_packages": 242,
+    "gpl_agpl_lgpl_sspl_missing": 0,
+    "review_flagged_triple_licensed": ["slog 2.8.3", "slog-async 2.8.0", "slog-term 2.9.2"]
+  },
+  "dictionary_manifest": {
+    "name": "ipadic-mecab-2_7_0",
+    "source_url": "https://github.com/daac-tools/vibrato/releases/download/v0.5.0/ipadic-mecab-2_7_0.tar.xz",
+    "archive_size_bytes": 7704680,
+    "archive_sha256": "4764f983b7c3a9e1cb6a5ee945e00558efd812980e0dad61224f63ee3b0475d9",
+    "dict_file": "/mnt/thpdoc/dev_support/oss-dicts/ipadic-mecab-2_7_0/system.dic.zst",
+    "dict_sha256": "82a6da70bb4a17be70f20ff44f650f9ad1d2b0b4fcb2f39c17fc797f92d0ab75",
+    "license_files": ["COPYING", "NOTICE"],
+    "runtime_auto_download": false
+  },
+  "implemented_adapters": [
+    "adapter-fuzzy (src/adapters/fuzzy_strsim.rs)",
+    "adapter-yake (src/adapters/keyword_yake.rs)",
+    "adapter-pdf (src/adapters/pdf_extract.rs)",
+    "adapter-vibrato (src/adapters/ja_vibrato.rs)",
+    "tag_quality (src/tag_quality.rs, zero-dependency core)"
+  ],
+  "regression_tests": {
+    "no_default_features": "15 unit + 1 integration passed (--offline)",
+    "all_features": "15 unit + 6 B-005 + 4 B-007 = 25 passed (--offline)",
+    "clippy_all_features": "0 warnings (--offline)"
+  },
+  "determinism_results": {
+    "adapter_fuzzy": "1000x identical output PASS",
+    "adapter_yake": "1000x identical output PASS"
+  },
+  "offline_execution_results": "PASS (--offline build, test, clippy, and vibrato local IPADIC load)",
+  "resource_boundary_results": {
+    "pdf_non_pdf": "Unsupported, spans empty",
+    "pdf_corrupt": "Corrupted, spans empty",
+    "yake_invalid_utf8": "Corrupted",
+    "source_range_violation": 0,
+    "unauthorized_tag_id_issuance": 0,
+    "unauthorized_authority_write": 0,
+    "runtime_network_dependency": 0
+  },
+  "benchmark_results": {
+    "release_bench_binary_size": "512K",
+    "release_bench_build_sec": 0.59,
+    "feature_check_sec": {
+      "adapter_fuzzy": 0.21,
+      "adapter_yake": 1.94,
+      "adapter_pdf": 15.74,
+      "adapter_vibrato": 3.95
+    },
+    "iterations": 2000,
+    "input_bytes": 44,
+    "p50_ns": 371,
+    "p95_ns": 621,
+    "p99_ns": 641,
+    "peak_rss_kib": 2116,
+    "bytes_per_sec": 44056656.861,
+    "objects_per_sec": 1001287.656
+  },
+  "dependency_changes": {
+    "default_features": "none (zero-dependency core preserved)",
+    "cargo_lock_packages_before": 98,
+    "cargo_lock_packages_after": 274
+  },
+  "rollback_paths": [
+    "Disable optional feature flags in Cargo.toml (default = [])",
+    "git revert HEAD"
+  ],
+  "remaining_blocked_items": [
+    "Real Japanese/multi-column/encrypted/image-only PDF corpus evaluation",
+    "charabia/lindera/vaporetto comparison benchmark against vibrato IPADIC",
+    "pdf_oxide 0.3.79 crates.io release to drop office_oxide transitive dep",
+    "Formal COSM-OS/DB Authority and 12-axis classification contract (WAIT_UPSTREAM)"
+  ],
+  "next_executable_tasks": [
+    "Build offline Japanese + English PDF test corpus and benchmark pdf_oxide extraction quality",
+    "Run side-by-side morphological segmentation comparison: vibrato vs vaporetto vs lindera vs charabia (default-features=false)",
+    "Integrate cargo-deny license/advisory check once available"
+  ]
+}
