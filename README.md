@@ -1,78 +1,101 @@
-# COSM-TAGG
+# COSM-TAGG — Deterministic Data Tagger for COSM
 
-COSM-OS に正式接続する、独立した Tagger 開発リポジトリです。現在は起動時の最小文書だけを保持し、旧 Tagger 実装を自動復元・merge しません。
+> **使命：「データに適切十分なタグをつける」。**  
+> Mission: assign **appropriate and sufficient tags to data**, with traceable evidence, reproducible results, and clearly separated authority.
 
-## 起動契約
+COSM-TAGG は COSM のデータ分類・タグ候補生成を担う Rust プロジェクトです。ファイル形式、文書構造、メディア属性、語句、意味的関係を観測し、根拠を保持したタグ候補を生成します。**タグ数を増やすこと**も、独自のAIや原本保存基盤を増設することも目的ではありません。
 
-- GitHub: <https://github.com/elementary-particles-Man/COSM-TAGG>
-- 可視性: private
-- 既定ブランチ: `main`
-- 親リポジトリ: <https://github.com/elementary-particles-Man/COSM-OS>
-- 親でのサブモジュールパス: `COSM-TAGG`
-- 起動時に照合した親 main baseline: `6c9af85744b1de2aed1553f4378b9cf8d13130b8`
+最新の技術調査 `COSM-TAGGER-DR-002` を踏まえ、**まず既存OSSをライセンス範囲内で最大限再利用して決定論的な実装を進めます。軽量小型AI（PHOTON）連携・ONNX推論は後工程であり、必須経路にはしません。**
 
-## 統括指令
+## 現在の到達点
 
-- 受領した管理指令: `COSM-ADMIN-EXEC-20261210-01`
-- 作業 ID: `COSM-TAGG-INIT-001`
-- 目的: COSM-TAGG を COSM-OS の正式サブモジュールとして独立運用する。
-- 初回起動ではリポジトリ境界と参照先だけを固定し、COSM-OS の既存設計・既存サブモジュール・並行開発を変更しない。
-- Tagger は OS 権限、原本、正式な権限の正本を持たず、候補生成と正式適用を分離する。
+- 基盤：Rust 2021 / `cosm-tagg` / `default = []`。既存コアはゼロ外部依存を維持します。
+- B-005：`ParserContract`、境界ガード、および下記5群のoptional OSS Adapterを実装済み。実施報告は `docs/REPORT_B005.md`、機械可読結果は `docs/RESULT_B005.json`。
+- B-005報告値：コアの既存単体テスト14件、全featureで追加統合テスト6件、合計20件PASS、Clippy警告0件。**本READMEの更新時にテストを再実行した値ではありません。**
+- 未実装／未確定：正式COSM-OS/DB Authority接続、12基本意味軸の未確定ID表、三段分類とCanonical TagPairの正式変換、PDF・日本語形態素解析・統計的キーフレーズ抽出の本体統合、任意AI意味解析。
+- 系列Aは `WAIT_UPSTREAM`、系列Bを独立して進めます。既存の結果・正式契約・未確認事項を勝手に改訂しません。
 
-## Tagger3 引継ぎ
+## 設計原則
 
-引継ぎ原典:
+1. **原本を改変しない。** 原本のSHA-256、原本Byte Range、抽出テキスト内のオフセット、PDFページ/BBox等の論理座標を混同しません。
+2. **決定論を標準にする。** 同一入力、辞書Revision、Parser Revision、設定から再現可能な結果を得ます。未知／根拠不足／破損／未対応／資源超過を別状態で示します。
+3. **正式なIDを発行しない。** Taggerは辞書の既存IDを選ぶ無権限Workerです。正規 `TagPair { GroupID: u32, TagID: u32 }` は8バイト固定、Never-Reuseを尊重します。
+4. **タグの適切性・十分性を重視する。** 根拠、粒度、重複、階層、分類軸の欠落、矛盾を確認し、根拠のない推測タグを確定事実に昇格させません。
+5. **外部OSSを利用する。** 自前の汎用パーサ、形態素解析器、PDF抽出器を無用に重複開発しません。Adapterで隔離し、featureごとの無効化・交換を可能にします。
+6. **権限・責務を越えない。** 原本、正式辞書、`Current FMC.Tag[]`、永続化、正式適用、認可は各Authority側に属します。OSS採用によって既存の責務境界を変更しません。
+7. **ライセンス・帰属・再配布義務を守る。** コード、辞書、モデル、学習データ、推移依存をそれぞれ確認し、原LICENSE・NOTICE・著作権表示を保持します。
 
-<https://github.com/elementary-particles-Man/COSM-Docs/blob/5b9f70a74cf0466e06c25fdf791452ea3f033999/ja/handoffs/COSM_TAGGER3_HANDOFF_20261210.md>
+## 構造と現行OSS
 
-引継ぎ文書は調査・設計整理であり、正式設計改訂、採用決定、実装完了の証明ではありません。現在の継承方針は次のとおりです。
+```text
+原本・認可済みデータ参照
+  └─ ParserContract / ResourceLimits / ParserId・Revision・FeatureSet
+       ├─ 形式判定           infer                         [B-005 実装]
+       ├─ Markdown構造       pulldown-cmark + sha2         [B-005 実装]
+       ├─ メディア属性       nom-exif                      [B-005 実装]
+       ├─ 辞書フレーズ照合   daachorse + aho-corasick      [B-005 実装]
+       ├─ 書庫観測           zip + tar                     [B-005 実装]
+       ├─ PDF解析            pdf_oxide 等                 [追加PoC予定]
+       ├─ 日本語・多言語     Charabia / Lindera / Vibrato [追加PoC予定]
+       ├─ キーフレーズ抽出   keyword-tools / yake-rust     [追加PoC予定]
+       └─ 表記揺れ照合       strsim                       [追加PoC予定]
+                  ↓
+        出典・原本位置・Revision付き候補
+                  ↓
+    正式辞書との照合／適切性・十分性の品質制御
+                  ↓
+           無権限のTagPair候補
+           （正式適用はCOSM-OS/DB側）
+```
 
-- 決定論 RustTagger を優先し、未知の対象は無理に処理しない。
-- 実データのヘッダ、MIME、内部構造を検査し、拡張子や上位 OS の申告だけで確定しない。
-- タグ文字列ではなく、正式仕様に従う正規化済み整数 ID を扱う。ID 幅や符号化は承認なしに変更しない。
-- 候補生成、辞書、意味解析、正式適用、原本・権限・監査の責任境界を混同しない。
-- 専門解析器、Ghost、BRG/PIG、COSM-GPGPU との接続は候補・段階接続として扱い、未確認の資産を採用済みとみなさない。
+**「実装済み」「PoC対象」「参考資料」を混同しません。** PDF等の原本バイナリにおいて抽出後文字列のByte Spanを原本のByte Rangeとみなすことは禁止します。将来の軽量小型AI（PHOTON）による意味候補生成は任意の独立経路とし、ここに示す決定論コアを停止させません。
 
-## 既存 Tagger 資産の参照先
+### 責務の境界
 
-以下は参照先であり、採用または実装済みを意味しません。
+- **COSM-TAGG**：データ観測、構造・語句解析、タグ候補、適切性・十分性の評価。
+- **MLA（MemoryLibrary2AI、旧PIG／PageIndex2GPT関連の旧称・文脈を含む）**：独立して開発されている記憶・原本・索引基盤。第一弾クローズ。現行API詳細の未確認部分は独自実装で補いません。
+- **COSM-OS / TUFF-DB**：正式な権限、オブジェクト・辞書・タグ適用・永続化のAuthority。
+- **PHOTON**：軽量小型AI。意味解析で利用する場合も後工程・非必須。
+- 他PJとの正式接続は、その時点の検証済み契約に従います。
 
-- 旧 Tagger 参照: `elementary-particles-Man/COSM-OS` の指定 commit `7a88f2e5cd2c804d1040bdc19316e98f81078f79`。この commit は現ローカル clone では未取得・未検証であり、無条件復元しません。
-- Tagger2 引継ぎ原典: <https://drive.google.com/open?id=16kuEEcflIwu3mw6s7F_gAaOFU8qBUjcb>
-- 旧 Rev0.7 原典: <https://drive.google.com/open?id=1mXZmrVrxP3IJflB19RSdou0MzArgiiQK>
-- Tagger3 引継ぎ: 上記の COSM-Docs 固定 revision。
-- GPGPU 接続候補: <https://github.com/elementary-particles-Man/COSM-GPGPU>
-- 引継ぎ文書で挙げられた候補資産: `docling.rs`、`nom-exif` / `exiftool-rs`、Graphify、`rust-analyzer`、`rudof`、Oxigraph、SSSOM、Web Annotation、Nanopublication、`roaring-rs`、Differential Dataflow、`mcpfs`。
-
-候補資産を取り込む場合は、公式ソース、固定 revision、ライセンス、推移依存、互換境界、実測、rollback を確認してから、COSM-TAGG の変更として明示します。
-
-## 初回起動の非目標
-
-- 旧 Tagger 実装の復元・merge
-- COSM-OS の設計変更
-- 既存サブモジュールの変更
-- Tagger による OS 権限、原本、FMC、OBJ の無権限変更
-- LLM/LoRA を Rust コアの必須経路にすること
-
-実装・仕様変更・正式適用は、別途承認された作業指令と受入試験に従います。
-
-## EX-00 / EX-01 現行 slice
-
-`COSM-TAGGER-EXEC-001` では、依存ゼロの Rust 2021 crate として次を実装しています。
-
-- PNG、JPEG/EXIF、MP4 の video/audio track、JSON、SQLite の magic/header/internal structure 判定
-- 未知形式・破損形式・未確定の audio-only を安全に no-op とする経路
-- SHA-256、source anchor、OBJ-ID の不透明な参照、辞書 namespace/generation/revision の保持
-- 既存 `TagPair { GroupID: u32, TagID: u32 }` の照合、別名正規化、衝突拒否、候補生成
-- confidence threshold、`max_tags`、ID発行、Authority/DB書込み、AI/LLM、永続化なし
-- Authority readback と OBJ-ID/hash 一致を検証する接続点。ただし正式 OS/DB 接続は未成立
-
-実行:
+## ビルド・テスト
 
 ```sh
-cargo test --all-targets
-cargo clippy --all-targets -- -D warnings
+cargo fmt --all -- --check
+cargo test --no-default-features
+cargo test --all-features
+cargo clippy --all-features --tests -- -D warnings
 cargo run --release --bin cosm-tagg-bench
 ```
 
-監査・試験・未接続範囲は `docs/REPORT_EX00_EX01.md` と `docs/RESULT_EX00_EX01.json` に固定します。
+各Adapterは `Cargo.toml` のoptional featureとして選択できます。上記コマンドは開発用です。外部依存を追加する場合は `Cargo.lock`、LICENSE、推移依存、実装上の原本追跡、資源上限およびrollback経路を確認してください。`catch_unwind` はpanicの一部のみを捕捉します。プロセスabort、OOM、硬いタイムアウトまで隔離したという意味ではありません。
+
+## OSS-first 開発・開発支援フォルダ
+
+必要な外部リポジトリは、**開発ホスト上の** `/mnt/thpdoc/dev_support` へ隔離取得・固定revisionで管理します。このフォルダは実行コードを無条件に組み込む場所ではなく、調査・比較・再現可能PoCのための開発支援資産です。
+
+推奨取り込み候補と状態の詳細は [OSS取り込み計画](docs/OSS_IMPORT_PLAN.md) を参照してください。開発ホスト向けスクリプトは [`scripts/import_oss_to_dev_support.sh`](scripts/import_oss_to_dev_support.sh) です。**スクリプトをGitHubに置くことと、開発ホストに実際に取り込んだことは別です。**
+
+初期段階は軽量な言語処理・辞書照合候補を優先し、巨大な履歴やモデル・辞書を含むPDF/統合OSSは容量・ライセンス確認後に個別取得します。追加OSSが適切十分なタグ品質を改善するか、同一フィクスチャで比較して採否を決めます。
+
+## 先行開発・引継ぎ
+
+- 初回起動契約と旧実装の調査は `docs/REPORT_EX00_EX01.md`。
+- 系列Bの分類境界は `docs/SERIES_B_CLASSIFICATION_CONTRACT_DRAFT.md`。
+- B-004成果は `docs/REPORT_B004.md`。
+- B-005成果は `docs/REPORT_B005.md` と `docs/RESULT_B005.json`。
+- ソース資産の既存台帳は `docs/ASSET_LEDGER.md`。
+- Tagger3引継ぎ原典：[COSM-Docs 固定revision](https://github.com/elementary-particles-Man/COSM-Docs/blob/5b9f70a74cf0466e06c25fdf791452ea3f033999/ja/handoffs/COSM_TAGGER3_HANDOFF_20261210.md)。
+- 親プロジェクト：[COSM-OS](https://github.com/elementary-particles-Man/COSM-OS)。本リポジトリの更新により親のgitlinkを自動更新しません。
+
+## 開発者・著作者の皆様へ — 謝辞と申立窓口
+
+COSM-TAGGは多数のOSS開発者・メンテナの成果の上に成り立っています。**作者の皆様に敬意と感謝を表します。** 現在使用する各OSSと検討中のOSSの開発元を [`ACKNOWLEDGEMENTS.md`](ACKNOWLEDGEMENTS.md) に区別して掲載しています。記載は支援・推奨・提携の表明を意味しません。
+
+著作権表示、ライセンス条件、謝辞、利用方法、出典、名称表記などについての**著作者・権利者からのご指摘・申立てを随時受け付けます**。可能であれば X（旧Twitter）で **[@ParticlesJapan](https://x.com/ParticlesJapan)** にメンションして通知してください。GitHub Issuesも、閲覧・投稿権限がある方には利用可能です。現在このリポジトリはprivateであるため、外部著作者の方にはXが実際的な連絡経路です。申立内容を確認し、必要な訂正・帰属追加・利用停止等を個別に検討します。
+
+*English: We sincerely thank all upstream authors and maintainers. We welcome copyright, licensing, attribution, and usage concerns at any time. If possible, please notify [@ParticlesJapan on X](https://x.com/ParticlesJapan). We will review concerns and address warranted corrections. This does not imply endorsement by any upstream project.*
+
+## License
+
+COSM-TAGG自身のコードは [MIT](LICENSE) です。**第三者のコード・辞書・モデル・データのライセンスを上書きするものではありません。** 各上流プロジェクトの著作権、LICENSE、NOTICE、帰属要件、推移依存の条件が別途適用されます。
