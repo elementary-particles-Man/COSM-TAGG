@@ -24,3 +24,9 @@ pub mod pdf_extract;
 
 #[cfg(feature = "adapter-vibrato")]
 pub mod ja_vibrato;
+
+#[cfg(feature = "adapter-vaporetto")]
+pub mod ja_vaporetto;
+
+#[cfg(feature = "adapter-xml")]
+pub mod xml_stream;

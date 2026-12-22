@@ -23,6 +23,8 @@
 | **pdf_oxide** (`yfedoseev/pdf_oxide`) | `0.3.78` (`affb3356` git) | MIT OR Apache-2.0 + `NOTICE` | PDF テキスト・論理座標 (`adapter-pdf`) |
 | **md-5** (`RustCrypto/hashes`) | `0.11.0` | MIT OR Apache-2.0 | `pdf_oxide` RC4 読取用 (`legacy-crypto`) |
 | **vibrato** (`daac-tools/vibrato`) | `0.5.3` (`45c7570c`) | MIT OR Apache-2.0 | オフライン日本語形態素解析 (`adapter-vibrato`) |
+| **vaporetto** (`daac-tools/vaporetto`) | `0.7.0` (`ea801a5f`) | MIT OR Apache-2.0 | 軽量オフライン日本語分割 (`adapter-vaporetto`) |
+| **quick-xml** (`tafia/quick-xml`) | `0.42.0` | MIT | ストリーミング XML/XHTML (`adapter-xml`) |
 | **zstd** / **zstd-sys** | `0.13.6` / `2.2.0+zstd.1.6.0` | `BSD-3-Clause` / `BSD-3-Clause AND BSD-2-Clause` | 辞書展開（C FFI 含む） |
 
 ## 外部辞書・第三者 NOTICE

@@ -24,6 +24,8 @@ adapter-fuzzy = ["dep:strsim"]
 adapter-yake = ["dep:yake-rust"]
 adapter-pdf = ["dep:pdf_oxide"]
 adapter-vibrato = ["dep:vibrato", "dep:zstd"]
+adapter-vaporetto = ["dep:vaporetto", "dep:zstd"]
+adapter-xml = ["dep:quick-xml"]
 all-adapters = [
     "adapter-infer",
     "adapter-markdown",
@@ -34,6 +36,8 @@ all-adapters = [
     "adapter-yake",
     "adapter-pdf",
     "adapter-vibrato",
+    "adapter-vaporetto",
+    "adapter-xml",
 ]
 
 [dependencies]
@@ -50,3 +54,5 @@ yake-rust = { version = "1.0.3", optional = true }
 pdf_oxide = { version = "0.3.78", default-features = false, features = ["legacy-crypto"], optional = true }
 vibrato = { version = "0.5.3", optional = true }
 zstd = { version = "0.13", optional = true }
+vaporetto = { version = "0.7.0", optional = true }
+quick-xml = { version = "0.42.0", optional = true }

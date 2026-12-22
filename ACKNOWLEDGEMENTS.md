@@ -22,6 +22,8 @@ COSM-TAGG は、公開された知識と実装を積み重ねて開発されて�
 | **yake-rust** | https://github.com/quesurifn/yake-rust | 統計的キーフレーズ抽出（1.0.3, MIT, `af346ef7`） | 実装済み `adapter-yake` (B-007) |
 | **pdf_oxide** | https://github.com/yfedoseev/pdf_oxide | PDFテキスト・論理座標抽出（0.3.78 crates.io; staged git `affb3356`, MIT OR Apache-2.0 + `NOTICE`, `legacy-crypto`/`md-5` 0.11.0 MIT OR Apache-2.0） | 実装済み `adapter-pdf` (B-007 / B-009) |
 | **vibrato** | https://github.com/daac-tools/vibrato | オフライン日本語形態素解析（0.5.3, MIT OR Apache-2.0, `45c7570c`）+ `zstd` 0.13.6 (`BSD-3-Clause`; `zstd-sys` `BSD-3-Clause AND BSD-2-Clause`) | 実装済み `adapter-vibrato` (B-007) |
+| **vaporetto** | https://github.com/daac-tools/vaporetto | 軽量オフライン日本語分割（0.7.0, MIT OR Apache-2.0, `ea801a5f`）+ `bccwj-suw_c1.0` (`364KB`, MIT OR Apache-2.0) | 実装済み `adapter-vaporetto` (B-011) |
+| **quick-xml** | https://github.com/tafia/quick-xml | 安全なストリーミング XML/XHTML 抽出（0.42.0, MIT） | 実装済み `adapter-xml` (B-011) |
 
 ### 外部辞書資産（コード非同梱・ローカル固定検証済）
 

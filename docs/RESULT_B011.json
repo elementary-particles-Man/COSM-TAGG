@@ -8,9 +8,14 @@
   },
   "actual_pass_fail_skip_not_run_counts": {
     "no_default_features": { "pass": 21, "fail": 0, "skip": 0 },
-    "all_features_unshare_net": { "pass": 37, "fail": 0, "skip": 0 },
-    "not_run": ["vaporetto/lindera/charabia benchmark", "cargo-deny binary", "office/xml/html/eml/epub adapters"]
+    "all_features_unshare_net": { "pass": 39, "fail": 0, "skip": 0 },
+    "not_run": ["lindera/charabia benchmark", "cargo-deny binary", "office/eml/epub adapters"]
   },
+  "japanese_analyzer_comparison": {
+    "vibrato": { "version": "0.5.3", "dict": "ipadic-mecab-2_7_0 (7.7MB)", "cold_ms": 888, "warm_us": 147, "tokens": 21, "key_hits": "5/6" },
+    "vaporetto": { "version": "0.7.0", "model": "bccwj-suw_c1.0 (364KB, sha256=87a9226c0628d1f14b328dd35d598450a193f5f1fa7d917328fdf39121bc1c5a)", "cold_ms": 471, "warm_us": 51, "tokens": 21, "key_hits": "5/6" }
+  },
+  "new_format_adapters": ["adapter-xml (quick-xml 0.42.0, MIT, 0 new deps)", "adapter-vaporetto (vaporetto 0.7.0, MIT OR Apache-2.0)"],
   "glimmer_findings_and_fixes": [
     "FIXED: consolidate_candidates now resolves and demotes unmatched ConfirmedObservation before grouping; dict_version cleared on non-confirmed origins.",
     "FIXED: evaluate_quality adds precision_defined, recall_defined, forbidden_hits, extra_unlisted (no vacuous 1.0 on empty expectations).",
@@ -38,7 +43,7 @@
   },
   "offline_execution_results": "PASS (cargo --offline + Linux unshare -r -n)",
   "determinism_results": "PASS (1000x integrated pipeline + 6-permutation consolidation)",
-  "dependency_changes": "none (zero-dependency core preserved)",
+  "dependency_changes": "added vaporetto 0.7.0 (+6 permissive transitive deps: postcard, cobs, embedded-io x2, daachorse 5.1, foldhash 0.2); quick-xml 0.42.0 reused from Cargo.lock; default=[] zero-dep core preserved",
   "rollback_paths": ["git revert HEAD"],
   "remaining_blocked_items": [
     "Vaporetto/Lindera/Charabia vs Vibrato side-by-side benchmark",

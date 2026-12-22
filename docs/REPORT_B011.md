@@ -31,8 +31,16 @@
 
 ## 5. 回帰試験・オフライン・集計（PASS / FAIL / SKIP / NOT_RUN）
 - `--offline --no-default-features`: **PASS `21`** (16 unit + 5 integration), FAIL `0`, SKIP `0`
-- `unshare -r -n cargo test --offline --all-features`: **PASS `37`** (16 unit + 6 B-005 + 4 B-007 + 3 B-008 + 2 B-009 + 3 B-010 + 3 B-011), FAIL `0`, SKIP `0`
+- `unshare -r -n cargo test --offline --all-features`: **PASS `39`** (16 unit + 6 B-005 + 4 B-007 + 3 B-008 + 2 B-009 + 3 B-010 + 3 B-011 + 2 B-011-ext), FAIL `0`, SKIP `0`
 - `cargo clippy --offline --all-features --tests -- -D warnings`: **0 warnings**
-- `NOT_RUN`（未実行項目）: `Vaporetto`/`Lindera`/`Charabia` 実機横並び比較、`cargo-deny` バイナリ実行、Office/XML/HTML/EML/EPUB Adapter 試験。
-- 依存変更: なし（ゼロ依存コア維持）。
-- Rollback: `git revert HEAD`。
+
+## 6. 追補実装（T-004 `vibrato` vs `vaporetto` 比較 & T-005 `quick-xml`）
+- **新規 optional Adapter**:
+  - `adapter-vaporetto`（[`src/adapters/ja_vaporetto.rs`](../src/adapters/ja_vaporetto.rs)）: `vaporetto 0.7.0` + 固定 `bccwj-suw_c1.0` (`364KB`, `MIT OR Apache-2.0`, SHA-256 `87a9226c0628d1f14b328dd35d598450a193f5f1fa7d917328fdf39121bc1c5a`)。
+  - `adapter-xml`（[`src/adapters/xml_stream.rs`](../src/adapters/xml_stream.rs)）: `quick-xml 0.42.0`（`MIT`, 既存 `Cargo.lock` 再利用・新規依存ゼロ）。`<script>`/`<style>` 除外、`max_depth` 制御、0 panic。
+- **実測比較（同一日本語・日英混在文）**:
+  - `vibrato 0.5.3 + ipadic-mecab-2_7_0` (`7.7MB`): cold `888ms` / warm `147µs` / tokens `21` / key_hits **`5/6`**
+  - `vaporetto 0.7.0 + bccwj-suw_c1.0` (`364KB`): cold **`471ms`** / warm **`51µs`** / tokens `21` / key_hits **`5/6`**
+- **新規追加推移依存（7件、すべて許容系）**: `vaporetto 0.7.0`, `postcard 1.2.0`, `cobs 0.3.0`, `embedded-io 0.4.0/0.6.1`, `daachorse 5.1.0` (`MIT OR Apache-2.0`), `foldhash 0.2.0` (`Zlib`)。
+- `NOT_RUN`: `Lindera`/`Charabia` 実機比較、`cargo-deny` バイナリ実行、Office/EML/EPUB Adapter 試験。
+- Rollback: `git revert HEAD` または `Cargo.toml` feature 無効化。
