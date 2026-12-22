@@ -227,6 +227,106 @@ pub fn evaluate_quality(
     }
 }
 
+/// Non-destructive grouped view over consolidated candidates (COSM-TAGGER-B-009 T-002).
+///
+/// Zero information loss: every candidate, origin, and provenance span is retained verbatim.
+/// Hierarchy pruning, fixed top-K, and uniform threshold truncation are forbidden.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CandidateGroup {
+    pub canonical_tag: Option<TagPair>,
+    pub group_key: String,
+    pub members: Vec<ControlledTagCandidate>,
+    pub related_fuzzy_labels: Vec<String>,
+    pub contained_in_longer_labels: Vec<String>,
+    pub has_conflicting_origins: bool,
+    pub total_provenances: usize,
+}
+
+/// Groups candidates non-destructively by `TagPair` (when confirmed) or normalized label.
+/// Records fuzzy associations, compound-word containment, and origin conflicts without
+/// promoting statistical/unresolved candidates or dropping any evidence.
+pub fn group_candidates(candidates: &[ControlledTagCandidate]) -> Vec<CandidateGroup> {
+    let mut by_key: BTreeMap<String, Vec<ControlledTagCandidate>> = BTreeMap::new();
+    let mut fuzzy_labels: Vec<String> = Vec::new();
+    let mut all_labels: Vec<String> = Vec::new();
+
+    for c in candidates {
+        let key = match c.resolved_tag {
+            Some(tag) => format!("tag:{}:{}", tag.group_id, tag.tag_id),
+            None => format!("label:{}", c.normalized_label),
+        };
+        by_key.entry(key).or_default().push(c.clone());
+        if c.origin == CandidateOrigin::UnresolvedCandidate {
+            fuzzy_labels.push(c.normalized_label.clone());
+        }
+        all_labels.push(c.normalized_label.clone());
+    }
+    fuzzy_labels.sort();
+    fuzzy_labels.dedup();
+    all_labels.sort();
+    all_labels.dedup();
+
+    let mut groups = Vec::with_capacity(by_key.len());
+    for (group_key, members) in by_key {
+        let canonical_tag = members.iter().find_map(|m| m.resolved_tag);
+        let member_labels: Vec<String> = members
+            .iter()
+            .map(|m| m.normalized_label.clone())
+            .collect();
+        let total_provenances: usize = members.iter().map(|m| m.provenances.len()).sum();
+
+        let first_origin = members.first().map(|m| m.origin);
+        let has_conflicting_origins = members.iter().any(|m| Some(m.origin) != first_origin);
+
+        let mut related_fuzzy_labels: Vec<String> = fuzzy_labels
+            .iter()
+            .filter(|f| member_labels.iter().any(|ml| *f != ml && (f.contains(ml.as_str()) || ml.contains(f.as_str()))))
+            .cloned()
+            .collect();
+        related_fuzzy_labels.sort();
+        related_fuzzy_labels.dedup();
+
+        let mut contained_in_longer_labels: Vec<String> = all_labels
+            .iter()
+            .filter(|longer| {
+                member_labels
+                    .iter()
+                    .any(|ml| longer.len() > ml.len() && longer.contains(ml.as_str()))
+            })
+            .cloned()
+            .collect();
+        contained_in_longer_labels.sort();
+        contained_in_longer_labels.dedup();
+
+        groups.push(CandidateGroup {
+            canonical_tag,
+            group_key,
+            members,
+            related_fuzzy_labels,
+            contained_in_longer_labels,
+            has_conflicting_origins,
+            total_provenances,
+        });
+    }
+    groups
+}
+
+/// Evaluates confirmed-only exact tags separately from the full candidate pool.
+pub fn evaluate_quality_by_origin(
+    candidates: &[ControlledTagCandidate],
+    expectation: &QualityExpectation,
+) -> (QualityMetrics, QualityMetrics) {
+    let confirmed_only: Vec<ControlledTagCandidate> = candidates
+        .iter()
+        .filter(|c| c.origin == CandidateOrigin::ConfirmedObservation)
+        .cloned()
+        .collect();
+    (
+        evaluate_quality(&confirmed_only, expectation),
+        evaluate_quality(candidates, expectation),
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

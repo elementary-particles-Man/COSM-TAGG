@@ -47,6 +47,6 @@ zip = { version = "2.2", default-features = false, features = ["deflate"], optio
 tar = { version = "0.4", optional = true }
 strsim = { version = "0.11.1", optional = true }
 yake-rust = { version = "1.0.3", optional = true }
-pdf_oxide = { version = "0.3.78", default-features = false, optional = true }
+pdf_oxide = { version = "0.3.78", default-features = false, features = ["legacy-crypto"], optional = true }
 vibrato = { version = "0.5.3", optional = true }
 zstd = { version = "0.13", optional = true }

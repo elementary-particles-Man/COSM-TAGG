@@ -1,0 +1,63 @@
+{
+  "work_id": "COSM-TAGGER-B-009",
+  "status": "PARTIAL",
+  "head_before": "8d19dff18faa53a685235b106afc8d87b65cb195",
+  "fp_root_cause_analysis": [
+    { "label": "deterministic rust", "origin": "StatisticalCandidate", "source": "yake-rust:keyphrase_extractor", "cause": "statistical bigram outside allowed list" },
+    { "label": "preserves byte", "origin": "StatisticalCandidate", "source": "yake-rust:keyphrase_extractor", "cause": "statistical bigram outside allowed list" },
+    { "label": "range provenance", "origin": "StatisticalCandidate", "source": "yake-rust:keyphrase_extractor", "cause": "statistical bigram outside allowed list" },
+    { "label": "rust tagger", "origin": "StatisticalCandidate", "source": "yake-rust:keyphrase_extractor", "cause": "statistical bigram outside allowed list" },
+    { "label": "tool preserves", "origin": "StatisticalCandidate", "source": "yake-rust:keyphrase_extractor", "cause": "statistical bigram outside allowed list" },
+    { "label": "heading", "origin": "UnresolvedCandidate", "source": "pulldown-cmark:structured_parser", "cause": "span role name emitted as candidate label" },
+    { "label": "query", "origin": "UnresolvedCandidate", "source": "strsim:fuzzy_matcher", "cause": "span role name emitted as candidate label" }
+  ],
+  "quality_metrics_before_after": {
+    "confirmed_only": { "tp": 3, "fp": 0, "fn": 0, "precision": 1.0, "recall": 1.0, "f1": 1.0, "redundant_rate": 0.0 },
+    "full_pool_unchanged_expectation": { "tp": 3, "fp": 7, "fn": 0, "precision": 0.3, "recall": 1.0, "f1": 0.462, "redundant_rate": 0.412 }
+  },
+  "candidate_grouping_results": {
+    "candidates": 22,
+    "groups": 20,
+    "provenances_before": 22,
+    "provenances_after": 22,
+    "candidate_information_loss": 0
+  },
+  "pdf_extraction_improvements": {
+    "file": "vertical_cjk/kampo.pdf",
+    "root_cause": "RC4-encrypted Japanese vertical text PDF (empty user password); default-features=false had disabled pdf_oxide legacy-crypto",
+    "fix": "pdf_oxide default-features=false, features=[\"legacy-crypto\"] (+1 crate: md-5 0.11.0)",
+    "before": { "state": "Undetermined", "chars": 0 },
+    "after": { "state": "Confirmed", "chars": 3884, "analyzed_pages": 1, "unanalyzed_pages": 0, "partial_extraction": false }
+  },
+  "partial_analysis_contract_results": {
+    "file": "1008.3918v2.pdf",
+    "state": "ResourceLimitExceeded",
+    "pages": 29,
+    "analyzed_pages": 16,
+    "unanalyzed_pages": 13,
+    "partial_extraction": true
+  },
+  "dependency_changes": {
+    "added": ["md-5 0.11.0 (MIT OR Apache-2.0, RustCrypto)"],
+    "default_features": "none (zero-dependency core preserved)"
+  },
+  "regression_tests": {
+    "no_default_features": "16 unit + 1 integration PASS (--offline)",
+    "all_features_unshare_net": "16 unit + 6 B-005 + 4 B-007 + 3 B-008 + 2 B-009 = 31 PASS",
+    "clippy_all_features": "0 warnings"
+  },
+  "offline_execution_results": "PASS (cargo --offline + Linux unshare -r -n)",
+  "determinism_results": "PASS (1000x integrated pipeline in b008_pipeline_and_eval_test)",
+  "rollback_paths": ["git revert HEAD", "disable optional feature flags in Cargo.toml"],
+  "remaining_blocked_items": [
+    "Separate span role labels (heading/query) from content tag labels in pipeline.rs",
+    "Side-by-side JA benchmark: vaporetto vs lindera vs charabia vs vibrato",
+    "cargo-deny binary installation",
+    "Optional format adapters: office_oxide, quick-xml, calamine, mail-parser"
+  ],
+  "next_executable_tasks": [
+    "Add SpanKind (Role vs Content) to eliminate role-name FPs cleanly",
+    "Benchmark Vaporetto 0.7.0, Lindera 7.4.2, and Charabia 0.10.0 against Vibrato 0.5.3",
+    "Evaluate direct office_oxide / quick-xml optional adapters"
+  ]
+}

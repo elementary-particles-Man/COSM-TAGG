@@ -35,7 +35,7 @@ impl ParserContract for PdfOxideAdapter {
         ParserMeta {
             parser_id: "pdf_oxide",
             revision: "0.3.78 (crates.io; staged_git=affb3356)",
-            feature_set: "adapter-pdf (default-features=false)",
+            feature_set: "adapter-pdf (default-features=false,legacy-crypto)",
         }
     }
 
@@ -93,12 +93,15 @@ impl ParserContract for PdfOxideAdapter {
         let mut total_chars = 0usize;
         let limit_pages = page_count.min(self.max_pages);
         let mut hit_limit = page_count > self.max_pages;
+        let mut analyzed_pages = 0usize;
+        let mut page_errors = 0usize;
 
         for page_idx in 0..limit_pages {
             match doc.extract_text(page_idx) {
                 Ok(text) => {
                     let trimmed = text.trim();
                     total_chars += trimmed.chars().count();
+                    analyzed_pages += 1;
                     if total_chars > limits.max_read_bytes {
                         hit_limit = true;
                         break;
@@ -109,6 +112,7 @@ impl ParserContract for PdfOxideAdapter {
                     ));
                 }
                 Err(err) => {
+                    page_errors += 1;
                     attributes.push((
                         format!("page_{page_idx}_error"),
                         err.to_string(),
@@ -117,6 +121,14 @@ impl ParserContract for PdfOxideAdapter {
             }
         }
 
+        let unanalyzed_pages = page_count.saturating_sub(analyzed_pages);
+        attributes.push(("analyzed_pages".to_string(), analyzed_pages.to_string()));
+        attributes.push(("unanalyzed_pages".to_string(), unanalyzed_pages.to_string()));
+        attributes.push(("page_errors".to_string(), page_errors.to_string()));
+        attributes.push((
+            "partial_extraction".to_string(),
+            (unanalyzed_pages > 0).to_string(),
+        ));
         attributes.push(("extracted_char_count".to_string(), total_chars.to_string()));
 
         let state = if hit_limit {

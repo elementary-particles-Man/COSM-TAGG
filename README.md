@@ -18,7 +18,8 @@ COSM-TAGG は COSM のデータ分類・タグ候補生成を担う Rust プロ�
   - 不採用：`rs-keyword-tools`（実行時の辞書自動ダウンロード＋`reqwest`/`tokio` 必須依存のため）。
 - B-008：決定論的統合パイプライン [`src/pipeline.rs`](src/pipeline.rs)、独立 fixture 品質評価（`evaluate_quality`）、実PDFコーパス評価（9件、0 panic・0 ByteRange混同）、Linux `unshare -r -n` 通信遮断実証を完了（`docs/REPORT_B008.md` / `docs/RESULT_B008.json`）。
   - `zstd 0.13.6`（`BSD-3-Clause`）および `zstd-sys 2.2.0+zstd.1.6.0`（`BSD-3-Clause AND BSD-2-Clause`）の正確なライセンス表記を監査反映。
-- テスト：`--offline --no-default-features`（16 unit + 1 integration PASS）、`unshare -r -n` 隔離下 `--offline --all-features`（16 unit + 6 B-005 + 4 B-007 + 3 B-008 = 29 PASS）、Clippy 0警告。
+- B-009：FP 7件の完全原因分解、非破壊候補グループ化（`group_candidates` / `evaluate_quality_by_origin`、`info_loss=0`）、`vertical_cjk/kampo.pdf` の0文字抽出原因特定（RC4暗号化）および `pdf_oxide` `legacy-crypto`（`md-5 v0.11.0`, `MIT OR Apache-2.0`）有効化による **0文字 → 3,884文字抽出改善**、PDF部分抽出の明示化（`analyzed_pages`/`unanalyzed_pages`/`partial_extraction`）を完了（`docs/REPORT_B009.md` / `docs/RESULT_B009.json`）。
+- テスト：`--offline --no-default-features`（16 unit + 1 integration PASS）、`unshare -r -n` 隔離下 `--offline --all-features`（16 unit + 6 B-005 + 4 B-007 + 3 B-008 + 2 B-009 = 31 PASS）、Clippy 0警告。
 - 未実装／未確定：正式COSM-OS/DB Authority接続、12基本意味軸の未確定ID表、三段分類とCanonical TagPairの正式変換、`charabia` / `lindera` / `vaporetto` 本体統合比較、任意AI意味解析。
 - 系列Aは `WAIT_UPSTREAM`、系列Bを独立して進めます。既存の結果・正式契約・未確認事項を勝手に改訂しません。
 
