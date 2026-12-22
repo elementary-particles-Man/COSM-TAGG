@@ -26,6 +26,8 @@ adapter-pdf = ["dep:pdf_oxide"]
 adapter-vibrato = ["dep:vibrato", "dep:zstd"]
 adapter-vaporetto = ["dep:vaporetto", "dep:zstd"]
 adapter-xml = ["dep:quick-xml"]
+adapter-office = ["dep:office_oxide"]
+adapter-mail = ["dep:mail-parser"]
 all-adapters = [
     "adapter-infer",
     "adapter-markdown",
@@ -38,6 +40,8 @@ all-adapters = [
     "adapter-vibrato",
     "adapter-vaporetto",
     "adapter-xml",
+    "adapter-office",
+    "adapter-mail",
 ]
 
 [dependencies]
@@ -56,3 +60,5 @@ vibrato = { version = "0.5.3", optional = true }
 zstd = { version = "0.13", optional = true }
 vaporetto = { version = "0.7.0", optional = true }
 quick-xml = { version = "0.42.0", optional = true }
+office_oxide = { version = "0.1.17", optional = true }
+mail-parser = { version = "0.9", optional = true }

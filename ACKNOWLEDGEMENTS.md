@@ -24,6 +24,8 @@ COSM-TAGG は、公開された知識と実装を積み重ねて開発されて�
 | **vibrato** | https://github.com/daac-tools/vibrato | オフライン日本語形態素解析（0.5.3, MIT OR Apache-2.0, `45c7570c`）+ `zstd` 0.13.6 (`BSD-3-Clause`; `zstd-sys` `BSD-3-Clause AND BSD-2-Clause`) | 実装済み `adapter-vibrato` (B-007) |
 | **vaporetto** | https://github.com/daac-tools/vaporetto | 軽量オフライン日本語分割（0.7.0, MIT OR Apache-2.0, `ea801a5f`）+ `bccwj-suw_c1.0` (`364KB`, MIT OR Apache-2.0) | 実装済み `adapter-vaporetto` (B-011) |
 | **quick-xml** | https://github.com/tafia/quick-xml | 安全なストリーミング XML/XHTML 抽出（0.42.0, MIT） | 実装済み `adapter-xml` (B-011) |
+| **office_oxide** | https://crates.io/crates/office_oxide | Office文書（DOCX/XLSX/PPTX/DOC/XLS/PPT）論理抽出（0.1.17, MIT OR Apache-2.0） | 実装済み `adapter-office` (B-012) |
+| **mail-parser** | https://github.com/stalwartlabs/mail-parser | オフライン EML/MIME メール解析（0.9.4, Apache-2.0 OR MIT） | 実装済み `adapter-mail` (B-012) |
 
 ### 外部辞書資産（コード非同梱・ローカル固定検証済）
 

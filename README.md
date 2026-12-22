@@ -22,7 +22,8 @@ COSM-TAGG は COSM のデータ分類・タグ候補生成を担う Rust プロ�
 - B-010：独立検証（Glimmerレビュー・9件PDFの`pdftotext`独立照合・権限変更経路不在確認）、型レベル `SpanKind::{Content, Role}` 導入による `"heading"`/`"query"` ロール名混入バグの根本修正（文字列ブラックリスト不使用、本文実在語は保持）、日英二言語同一 `TagPair` 照合・SHA/辞書世代不一致・`ByteSpan` 境界テストを追加（`docs/REPORT_B010.md` / `docs/RESULT_B010.json`）。
 - B-011：Glimmer P1 指摘4件を解消（vacuous pass 排除、`consolidate_candidates` グループ化前降格・6順列順序独立性、`evaluate_quality` ゼロ分母区別、`vibrato` 破損辞書エラー詳細検証）、`kampo.pdf` の非空白文字数差分検証（**`pdf_oxide` `2,634` vs `pdftotext` `2,635`、差1文字・主要日本語5語 5/5=100%**）、`COSM-OS/THANKS.md` 引継ぎ資料（`docs/THANKS_HANDOFF_B011.md`）整備、`COSM-TAGG/LICENSE` 実本文（通常 MIT License）確認を完了（`docs/REPORT_B011.md` / `docs/RESULT_B011.json`）。
 - B-011（追補完了）：`adapter-vaporetto`（`vaporetto 0.7.0` + 固定 `bccwj-suw_c1.0` `364KB` モデル）と `adapter-xml`（`quick-xml 0.42.0`, 既存 `Cargo.lock` 再利用・新規依存ゼロ）を実装。`vibrato` vs `vaporetto` 実機横並び比較完了（`vibrato`: cold `888ms` / warm `147µs` / `5/6`, `vaporetto`: cold `471ms` / warm `51µs` / `5/6`）。
-- テスト：`--offline --no-default-features`（21 PASS）、`unshare -r -n` 隔離下 `--offline --all-features`（39 PASS: 16 unit + 6 B-005 + 4 B-007 + 3 B-008 + 2 B-009 + 3 B-010 + 3 B-011 + 2 B-011-ext）、Clippy 0警告。
+- B-012：`adapter-office`（`office_oxide 0.1.17`, 既存 `Cargo.lock` 再利用・新規依存ゼロ、DOCX/XLSX/PPTX/DOC/XLS/PPT対応）と `adapter-mail`（`mail-parser 0.9.4`, `Apache-2.0 OR MIT`, 1クレート追加のみ、日本語multipart EML・添付観測・`header_trust=unverified_email_header`）を実装。`vibrato` vs `vaporetto` 欠落語分析完了（両者とも `"データタガー"` を複合カタカナ語として保持するため `"データ"` が欠落、`adapter-dict` との相補性を実証）。
+- テスト：`--offline --no-default-features`（21 PASS）、`unshare -r -n` 隔離下 `--offline --all-features`（42 PASS: 16 unit + 6 B-005 + 4 B-007 + 3 B-008 + 2 B-009 + 3 B-010 + 3 B-011 + 2 B-011-ext + 3 B-012）、Clippy 0警告。
 - 未実装／未確定：正式COSM-OS/DB Authority接続、12基本意味軸の未確定ID表、三段分類とCanonical TagPairの正式変換、`charabia` / `lindera` / `vaporetto` 本体統合比較、任意AI意味解析。
 - 系列Aは `WAIT_UPSTREAM`、系列Bを独立して進めます。既存の結果・正式契約・未確認事項を勝手に改訂しません。
 

@@ -464,7 +464,9 @@ dependencies = [
  "aho-corasick",
  "daachorse 1.0.1",
  "infer",
+ "mail-parser",
  "nom-exif",
+ "office_oxide",
  "pdf_oxide",
  "pulldown-cmark",
  "quick-xml",
@@ -1204,6 +1206,15 @@ name = "log"
 version = "0.4.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
+
+[[package]]
+name = "mail-parser"
+version = "0.9.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "93c3b9e5d8b17faf573330bbc43b37d6e918c0a3bf8a88e7d0a220ebc84af9fc"
+dependencies = [
+ "encoding_rs",
+]
 
 [[package]]
 name = "matchgen"

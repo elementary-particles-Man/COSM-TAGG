@@ -1,0 +1,49 @@
+{
+  "work_id": "COSM-TAGGER-B-012",
+  "status": "PARTIAL",
+  "head_before": "87b055e9edceaed1035f76b7a549952350cb8bb7",
+  "office_adapter_results": {
+    "feature": "adapter-office",
+    "crate": "office_oxide 0.1.17 (MIT OR Apache-2.0, 0 new deps)",
+    "formats_supported": ["DOCX", "XLSX", "PPTX", "DOC", "XLS", "PPT"],
+    "tests": "non-office Unsupported, corrupt ZIP/CFB Corrupted, spans empty, macros_executed=false"
+  },
+  "mail_adapter_results": {
+    "feature": "adapter-mail",
+    "crate": "mail-parser 0.9.4 (Apache-2.0 OR MIT, +1 dep)",
+    "tests": "Japanese UTF-8 multipart EML with attachment parsed; header_trust=unverified_email_header; attachments_executed=false"
+  },
+  "missing_keyword_analysis": {
+    "vibrato_missing": ["データ"],
+    "vaporetto_missing": ["データ"],
+    "union_missing": ["データ"],
+    "root_cause": "Both analyzers emitted データタガー as a single compound Katakana token; adapter-dict substring/trie matching is complementary."
+  },
+  "license_audit_results": {
+    "office_oxide": "MIT OR Apache-2.0",
+    "mail_parser": "Apache-2.0 OR MIT",
+    "quick_xml": "MIT",
+    "vaporetto": "MIT OR Apache-2.0",
+    "cosm_tagg_license": "Standard MIT License (NOT MIT+NC)",
+    "cargo_deny_status": "NOT_INSTALLED"
+  },
+  "actual_pass_fail_skip_not_run_counts": {
+    "no_default_features": { "pass": 21, "fail": 0, "skip": 0 },
+    "all_features_unshare_net": { "pass": 42, "fail": 0, "skip": 0 },
+    "not_run": ["real office/epub corpus", "lindera/charabia benchmark", "cargo-deny binary"]
+  },
+  "offline_execution_results": "PASS (cargo --offline + Linux unshare -r -n)",
+  "dependency_changes": "added mail-parser 0.9.4 (1 crate only); office_oxide 0.1.17 reused from Cargo.lock; default=[] zero-dep core preserved",
+  "rollback_paths": ["git revert HEAD"],
+  "remaining_blocked_items": [
+    "Real DOCX/XLSX/PPTX/DOC/XLS/PPT and EPUB/malformed-HTML fixture corpus",
+    "Lindera 7.4.2 / Charabia 0.10.0 comparison benchmark",
+    "cargo-deny binary installation",
+    "Formal COSM-OS/DB Authority and BASIS attribute binding (WAIT_UPSTREAM)"
+  ],
+  "next_executable_tasks": [
+    "Add real Office/EPUB fixture tests using zip/office_oxide create",
+    "Evaluate Lindera and Charabia (default-features=false)",
+    "Install cargo-deny when available"
+  ]
+}

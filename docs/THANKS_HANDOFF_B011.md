@@ -25,6 +25,8 @@
 | **vibrato** (`daac-tools/vibrato`) | `0.5.3` (`45c7570c`) | MIT OR Apache-2.0 | オフライン日本語形態素解析 (`adapter-vibrato`) |
 | **vaporetto** (`daac-tools/vaporetto`) | `0.7.0` (`ea801a5f`) | MIT OR Apache-2.0 | 軽量オフライン日本語分割 (`adapter-vaporetto`) |
 | **quick-xml** (`tafia/quick-xml`) | `0.42.0` | MIT | ストリーミング XML/XHTML (`adapter-xml`) |
+| **office_oxide** | `0.1.17` | MIT OR Apache-2.0 | Office文書論理抽出 (`adapter-office`) |
+| **mail-parser** (`stalwartlabs/mail-parser`) | `0.9.4` | Apache-2.0 OR MIT | オフライン EML/MIME 解析 (`adapter-mail`) |
 | **zstd** / **zstd-sys** | `0.13.6` / `2.2.0+zstd.1.6.0` | `BSD-3-Clause` / `BSD-3-Clause AND BSD-2-Clause` | 辞書展開（C FFI 含む） |
 
 ## 外部辞書・第三者 NOTICE

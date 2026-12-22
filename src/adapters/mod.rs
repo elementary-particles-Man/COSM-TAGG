@@ -30,3 +30,9 @@ pub mod ja_vaporetto;
 
 #[cfg(feature = "adapter-xml")]
 pub mod xml_stream;
+
+#[cfg(feature = "adapter-office")]
+pub mod office_doc;
+
+#[cfg(feature = "adapter-mail")]
+pub mod mail_eml;
