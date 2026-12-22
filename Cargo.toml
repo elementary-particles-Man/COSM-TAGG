@@ -3,7 +3,7 @@ name = "cosm-tagg"
 version = "0.1.0"
 edition = "2021"
 description = "Deterministic, authority-free RustTagger slice for COSM-OS"
-license = "MIT"
+license-file = "LICENSE"
 
 [lib]
 name = "cosm_tagg"

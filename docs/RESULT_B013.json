@@ -1,0 +1,45 @@
+{
+  "work_id": "COSM-TAGGER-B-013",
+  "status": "PARTIAL",
+  "head_before": "96f65603702a74f1a1f870d8102253174f8e01ed",
+  "license_alignment": {
+    "status": "ALIGNED",
+    "official_source": "/mnt/thpdoc/Develop/COSM-OS/LICENSE",
+    "spdx": "LicenseRef-MITNC-1.0",
+    "title": "MIT + NO CLAUDE License (MITNC-1.0)",
+    "sha256": "ebadb4fd5e6420cc5498a59bfe8cf27472b005476760ae58561975ca1e5842b8",
+    "cargo_toml": "license-file = \"LICENSE\"",
+    "retroactive_revocation_claimed": false,
+    "external_oss_licenses_preserved": true
+  },
+  "six_of_six_verification": {
+    "vibrato_plus_direct_dict": "6/6",
+    "vaporetto_plus_direct_dict": "6/6",
+    "compound_token_preserved": true
+  },
+  "real_office_corpus_results": {
+    "docx_in_memory": { "state": "Confirmed", "format": "Docx", "chars": 41, "macros_executed": false, "spans_empty": true }
+  },
+  "mail_encoding_results": {
+    "iso_2022_jp_multipart_alternative": { "state": "Confirmed", "body_text_bytes": 9, "header_trust": "unverified_email_header", "attachments_executed": false }
+  },
+  "actual_pass_fail_skip_not_run_counts": {
+    "no_default_features": { "pass": 21, "fail": 0, "skip": 0 },
+    "all_features_unshare_net": { "pass": 45, "fail": 0, "skip": 0 },
+    "not_run": ["xlsx/pptx/doc/xls/ppt/epub real corpus", "lindera/charabia benchmark", "cargo-deny binary"]
+  },
+  "offline_execution_results": "PASS (cargo --offline + Linux unshare -r -n)",
+  "dependency_changes": "none (Cargo.toml license-file only)",
+  "rollback_paths": ["git revert HEAD"],
+  "remaining_blocked_items": [
+    "Real XLSX/PPTX/DOC/XLS/PPT/ODT/ODS/ODP and EPUB/HTML fixture corpus",
+    "Lindera 7.4.2 / Charabia 0.10.0 comparison benchmark",
+    "cargo-deny binary installation",
+    "Formal COSM-OS/DB Authority and BASIS attribute binding (WAIT_UPSTREAM)"
+  ],
+  "next_executable_tasks": [
+    "Expand real Office/EPUB fixture corpus",
+    "Evaluate Lindera and Charabia (default-features=false)",
+    "Install cargo-deny when available"
+  ]
+}

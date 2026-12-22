@@ -2,9 +2,8 @@
 
 親リポジトリ `COSM-OS` は直接変更せず、統括側で `THANKS.md` へ転記するための確定情報のみ整理します。
 
-## COSM-TAGG 本体ライセンス（実本文確認済）
-- `COSM-TAGG/LICENSE`: **MIT License**（`Copyright (c) 2026 elementary-particles-Man`）
-  - ※ B-011 時点で通常の MIT License 本文であり、`MIT+NC` ではありません。
+## COSM-TAGG 本体ライセンス（B-013 正式本文整合済）
+- `COSM-TAGG/LICENSE`: **MIT + NO CLAUDE License (MITNC-1.0)**（`SPDX-License-Identifier: LicenseRef-MITNC-1.0`, `Copyright (c) 2026 THP Labs (sole proprietorship)`, SHA-256 `ebadb4fd5e6420cc5498a59bfe8cf27472b005476760ae58561975ca1e5842b8`）。親 `COSM-OS/LICENSE` より無改変転記。既存のMIT許諾の遡及的取消しは主張せず、第三者OSSの原ライセンスはそのまま保全。
 
 ## 組み込み済み外部 OSS（optional feature）
 

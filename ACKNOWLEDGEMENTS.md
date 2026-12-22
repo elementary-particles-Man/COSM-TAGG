@@ -69,4 +69,4 @@ COSM-TAGG は、公開された知識と実装を積み重ねて開発されて�
 
 ---
 
-**License notice:** COSM-TAGG本体のMITライセンスは、第三者の資産へ適用範囲を拡張しません。外部OSSそのものの著作権・ライセンス・NOTICE条件を必ず優先します。
+**License notice:** COSM-TAGG本体の **MIT + NO CLAUDE License (MITNC-1.0)**（`LicenseRef-MITNC-1.0`、`B-013` 以降整合）は、第三者の資産へ適用範囲を拡張しません。外部OSSそのものの著作権・ライセンス・NOTICE条件を必ず優先します。

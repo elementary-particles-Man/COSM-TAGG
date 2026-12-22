@@ -23,7 +23,8 @@ COSM-TAGG は COSM のデータ分類・タグ候補生成を担う Rust プロ�
 - B-011：Glimmer P1 指摘4件を解消（vacuous pass 排除、`consolidate_candidates` グループ化前降格・6順列順序独立性、`evaluate_quality` ゼロ分母区別、`vibrato` 破損辞書エラー詳細検証）、`kampo.pdf` の非空白文字数差分検証（**`pdf_oxide` `2,634` vs `pdftotext` `2,635`、差1文字・主要日本語5語 5/5=100%**）、`COSM-OS/THANKS.md` 引継ぎ資料（`docs/THANKS_HANDOFF_B011.md`）整備、`COSM-TAGG/LICENSE` 実本文（通常 MIT License）確認を完了（`docs/REPORT_B011.md` / `docs/RESULT_B011.json`）。
 - B-011（追補完了）：`adapter-vaporetto`（`vaporetto 0.7.0` + 固定 `bccwj-suw_c1.0` `364KB` モデル）と `adapter-xml`（`quick-xml 0.42.0`, 既存 `Cargo.lock` 再利用・新規依存ゼロ）を実装。`vibrato` vs `vaporetto` 実機横並び比較完了（`vibrato`: cold `888ms` / warm `147µs` / `5/6`, `vaporetto`: cold `471ms` / warm `51µs` / `5/6`）。
 - B-012：`adapter-office`（`office_oxide 0.1.17`, 既存 `Cargo.lock` 再利用・新規依存ゼロ、DOCX/XLSX/PPTX/DOC/XLS/PPT対応）と `adapter-mail`（`mail-parser 0.9.4`, `Apache-2.0 OR MIT`, 1クレート追加のみ、日本語multipart EML・添付観測・`header_trust=unverified_email_header`）を実装。`vibrato` vs `vaporetto` 欠落語分析完了（両者とも `"データタガー"` を複合カタカナ語として保持するため `"データ"` が欠落、`adapter-dict` との相補性を実証）。
-- テスト：`--offline --no-default-features`（21 PASS）、`unshare -r -n` 隔離下 `--offline --all-features`（42 PASS: 16 unit + 6 B-005 + 4 B-007 + 3 B-008 + 2 B-009 + 3 B-010 + 3 B-011 + 2 B-011-ext + 3 B-012）、Clippy 0警告。
+- B-013：正式 **`MIT + NO CLAUDE License (MITNC-1.0)`**（親 `COSM-OS/LICENSE` SHA-256 `ebadb4fd...`）へ `COSM-TAGG/LICENSE` と `Cargo.toml`（`license-file = "LICENSE"`）を整合。直接辞書照合＋形態素解析の統合で **`6/6` Key Hits 実証**（`"データタガー"` 内の `"データ"` 捕捉と複合語保持を両立）、実インメモリ DOCX 抽出（`41 chars`）、`ISO-2022-JP` + `multipart/alternative` メール復号（`9 bytes`）を完了（`docs/REPORT_B013.md` / `docs/RESULT_B013.json`）。
+- テスト：`--offline --no-default-features`（21 PASS）、`unshare -r -n` 隔離下 `--offline --all-features`（45 PASS: 16 unit + 6 B-005 + 4 B-007 + 3 B-008 + 2 B-009 + 3 B-010 + 3 B-011 + 2 B-011-ext + 3 B-012 + 3 B-013）、Clippy 0警告。
 - 未実装／未確定：正式COSM-OS/DB Authority接続、12基本意味軸の未確定ID表、三段分類とCanonical TagPairの正式変換、`charabia` / `lindera` / `vaporetto` 本体統合比較、任意AI意味解析。
 - 系列Aは `WAIT_UPSTREAM`、系列Bを独立して進めます。既存の結果・正式契約・未確認事項を勝手に改訂しません。
 
@@ -113,4 +114,4 @@ COSM-TAGGは多数のOSS開発者・メンテナの成果の上に成り立っ�
 
 ## License
 
-COSM-TAGG自身のコードは [MIT](LICENSE) です。**第三者のコード・辞書・モデル・データのライセンスを上書きするものではありません。** 各上流プロジェクトの著作権、LICENSE、NOTICE、帰属要件、推移依存の条件が別途適用されます。
+COSM-TAGG自身のコードは [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)（`SPDX-License-Identifier: LicenseRef-MITNC-1.0`、`COSM-TAGGER-B-013` 以降に整合。既存のMIT許諾の遡及的取消しは主張しません）です。**第三者のコード・辞書・モデル・データのライセンスを上書きするものではありません。** 各上流プロジェクトの著作権、LICENSE、NOTICE、帰属要件、推移依存の条件が別途適用されます。
