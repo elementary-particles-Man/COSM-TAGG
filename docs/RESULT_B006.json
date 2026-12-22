@@ -1,0 +1,35 @@
+{
+  "work_id": "COSM-TAGGER-B-006",
+  "status": "PARTIAL",
+  "head_before_local": "f5a9307023d29fa0165e8c1546b652b2f52cc9da",
+  "admin_reference_head": "1a81ca4a1d67a43cc9f85a0a8e83df2e5a901098",
+  "staging_root": "/mnt/thpdoc/dev_support/oss-sources",
+  "manifest_path": "/mnt/thpdoc/dev_support/oss-sources/OSS_SOURCE_MANIFEST.tsv",
+  "total_size": "150M",
+  "staged_oss": [
+    { "name": "charabia", "url": "https://github.com/meilisearch/charabia.git", "sha": "bc63b9860434f06cf78b51bb0eab00aaefb69f15", "size": "6.4M", "version": "0.10.0", "edition": "2021", "license": "MIT", "caveat": "default features enable lindera (embed-unidic/embed-ko-dic) and jieba-rs; use default-features = false and verify dict licenses" },
+    { "name": "vibrato", "url": "https://github.com/daac-tools/vibrato.git", "sha": "45c7570c240a2a4b1f03e1320a5dfd277c690e94", "size": "1.3M", "version": "0.5.3", "edition": "2021", "license": "MIT OR Apache-2.0", "caveat": "no bundled dictionary; external dict license and SHA-256 required" },
+    { "name": "rs-keyword-tools", "url": "https://github.com/akitenkrad/rs-keyword-tools.git", "sha": "ac87155939ecabff6c8e1cea16cf68a29873bfb6", "size": "968K", "version": "2.1.0", "edition": "2021", "license": "MIT", "caveat": "bundled keyword DB rights and reqwest/vibrato dependencies require audit" },
+    { "name": "yake-rust", "url": "https://github.com/quesurifn/yake-rust.git", "sha": "af346ef7c7336e899c6fec43e6448c34c928bd2f", "size": "1.2M", "version": "1.0.3", "edition": "2021", "license": "MIT", "caveat": "transitive dependency license audit pending" },
+    { "name": "strsim-rs", "url": "https://github.com/rapidfuzz/strsim-rs.git", "sha": "186d59bb71c7797915f9113f86489c9a4bf4268a", "size": "344K", "version": "0.11.1", "edition": "2021", "license": "MIT", "caveat": "minimal dependency; ready for early PoC" },
+    { "name": "vaporetto", "url": "https://github.com/daac-tools/vaporetto.git", "sha": "ea801a5fe05fb81d60339f88c7f739ca0cbd71ff", "size": "1.4M", "version": "0.7.0", "edition": "2021", "license": "MIT OR Apache-2.0", "caveat": "external model/dictionary rights require separate verification" },
+    { "name": "pdf_oxide", "url": "https://github.com/yfedoseev/pdf_oxide.git", "sha": "affb3356d5ea5640f6bb4af884955d0f712deb19", "size": "109M", "version": "0.3.79", "edition": "2021", "license": "MIT OR Apache-2.0", "caveat": "NOTICE includes Adobe CMap/Glyph List (BSD-3-Clause), Core 14 AFM, TRADEMARKS.md, C++ nlohmann/json (MIT); MSRV 1.92" },
+    { "name": "lindera", "url": "https://github.com/lindera/lindera.git", "sha": "d69797e4dea10be41563159a614c7b3acd4a1ee6", "size": "30M", "version": "7.4.2", "edition": "2024", "license": "MIT", "caveat": "11 NOTICE.txt files for dictionaries/rules (ipadic, unidic BSD/GPL/LGPL, sudachidict Apache-2.0+UniDic BSD, CaboCha BSD, etc.)" }
+  ],
+  "regression_tests": {
+    "core_default": "14 unit + 1 integration passed",
+    "all_features": "14 unit + 6 integration passed",
+    "clippy_all_features": "0 warnings"
+  },
+  "contact_policy": {
+    "url": "https://x.com/ParticlesJapan",
+    "languages": ["ja", "en"]
+  },
+  "open_items": [
+    "Transitive crate license audit (e.g. cargo deny)",
+    "Japanese dictionary license/SHA pinning before morphological analysis PoC",
+    "rs-keyword-tools bundled DB provenance and reqwest offline boundary audit",
+    "Optional non-priority candidates not fetched: xberg, docling.rs, gline-rs",
+    "Script concurrency hardening (flock, TSV escaping, mv race SKIP)"
+  ]
+}

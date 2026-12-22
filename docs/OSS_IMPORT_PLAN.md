@@ -44,12 +44,15 @@ bash scripts/import_oss_to_dev_support.sh --group core --dry-run
 bash scripts/import_oss_to_dev_support.sh --group core
 ```
 
-PDFとLinderaを追加取得する場合のみ、資源確認後に以下を個別実行します。
+PDF、Lindera、および軽量比較候補 `vaporetto` を追加取得する場合は、資源確認後に以下を個別実行します。
 
 ```sh
 bash scripts/import_oss_to_dev_support.sh --group pdf
 bash scripts/import_oss_to_dev_support.sh --group japanese
+bash scripts/import_oss_to_dev_support.sh --group compare
 ```
+
+`COSM-TAGGER-B-006` では上記4グループ（計8リポジトリ、合計約 `150M`）を開発ホスト `/mnt/thpdoc/dev_support/oss-sources/` へ取得済みです。固定SHAとライセンスファイル一覧は `docs/ASSET_LEDGER.md` および `docs/REPORT_B006.md` を参照してください。
 
 **注意**：このスクリプトは現地開発ホスト向けです。ChatGPT/GitHub経由で上記パスの実行はできません。既存フォルダに同名ターゲットがある場合はSKIPし、clone後のSHAを記録して、勝手にpull/reset/clean/上書きをしません。
 

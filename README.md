@@ -35,10 +35,10 @@ COSM-TAGG は COSM のデータ分類・タグ候補生成を担う Rust プロ�
        ├─ メディア属性       nom-exif                      [B-005 実装]
        ├─ 辞書フレーズ照合   daachorse + aho-corasick      [B-005 実装]
        ├─ 書庫観測           zip + tar                     [B-005 実装]
-       ├─ PDF解析            pdf_oxide 等                 [追加PoC予定]
-       ├─ 日本語・多言語     Charabia / Lindera / Vibrato [追加PoC予定]
-       ├─ キーフレーズ抽出   keyword-tools / yake-rust     [追加PoC予定]
-       └─ 表記揺れ照合       strsim                       [追加PoC予定]
+       ├─ PDF解析            pdf_oxide 等                 [dev_support 取得済 / PoC予定]
+       ├─ 日本語・多言語     charabia / lindera / vibrato / vaporetto [dev_support 取得済 / PoC予定]
+       ├─ キーフレーズ抽出   rs-keyword-tools / yake-rust [dev_support 取得済 / PoC予定]
+       └─ 表記揺れ照合       strsim-rs                    [dev_support 取得済 / PoC予定]
                   ↓
         出典・原本位置・Revision付き候補
                   ↓
@@ -74,7 +74,8 @@ cargo run --release --bin cosm-tagg-bench
 
 必要な外部リポジトリは、**開発ホスト上の** `/mnt/thpdoc/dev_support` へ隔離取得・固定revisionで管理します。このフォルダは実行コードを無条件に組み込む場所ではなく、調査・比較・再現可能PoCのための開発支援資産です。
 
-推奨取り込み候補と状態の詳細は [OSS取り込み計画](docs/OSS_IMPORT_PLAN.md) を参照してください。開発ホスト向けスクリプトは [`scripts/import_oss_to_dev_support.sh`](scripts/import_oss_to_dev_support.sh) です。**スクリプトをGitHubに置くことと、開発ホストに実際に取り込んだことは別です。**
+- 推奨取り込み候補と状態の詳細は [OSS取り込み計画](docs/OSS_IMPORT_PLAN.md) を参照してください。開発ホスト向けスクリプトは [`scripts/import_oss_to_dev_support.sh`](scripts/import_oss_to_dev_support.sh) です。
+- `COSM-TAGGER-B-006` にて、優先8候補（`charabia`, `vibrato`, `rs-keyword-tools`, `yake-rust`, `strsim-rs`, `vaporetto`, `pdf_oxide`, `lindera`）を `/mnt/thpdoc/dev_support/oss-sources/` へ浅い detach clone（合計約 `150M`）で隔離取得し、固定 SHA と LICENSE/NOTICE ファイル有無を台帳へ記録済みです。**本体 `Cargo.toml` への組込や辞書・モデルの自動取得は未実施です。**
 
 初期段階は軽量な言語処理・辞書照合候補を優先し、巨大な履歴やモデル・辞書を含むPDF/統合OSSは容量・ライセンス確認後に個別取得します。追加OSSが適切十分なタグ品質を改善するか、同一フィクスチャで比較して採否を決めます。
 

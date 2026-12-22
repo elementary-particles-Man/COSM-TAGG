@@ -9,24 +9,33 @@ DRY_RUN=false
 
 usage() {
   cat <<'EOF'
-Usage: bash scripts/import_oss_to_dev_support.sh [--group core|pdf|japanese] [--dry-run]
+Usage: bash scripts/import_oss_to_dev_support.sh [--group core|pdf|japanese|compare] [--dry-run]
 Targets /mnt/thpdoc/dev_support/oss-sources by default.
-core: charabia, vibrato, rs-keyword-tools, yake-rust, strsim-rs
-pdf:  pdf_oxide
+core:     charabia, vibrato, rs-keyword-tools, yake-rust, strsim-rs
+pdf:      pdf_oxide
 japanese: lindera
+compare:  vaporetto
 This script never updates or replaces an existing checkout.
 EOF
 }
 
 while (($#)); do
   case "$1" in
-    --group) GROUP="${2:-}"; shift 2 ;;
+    --group)
+      if (( $# < 2 )) || [[ -z "${2:-}" ]]; then
+        echo "Missing argument for --group" >&2
+        usage >&2
+        exit 2
+      fi
+      GROUP="$2"
+      shift 2
+      ;;
     --dry-run) DRY_RUN=true; shift ;;
     --help|-h) usage; exit 0 ;;
     *) echo "Unknown argument: $1" >&2; usage >&2; exit 2 ;;
   esac
 done
-case "$GROUP" in core|pdf|japanese) ;; *) echo "Invalid group: $GROUP" >&2; exit 2;; esac
+case "$GROUP" in core|pdf|japanese|compare) ;; *) echo "Invalid group: $GROUP" >&2; exit 2;; esac
 if [[ ! -d "$ROOT" ]]; then
   echo "BLOCKED: development support root missing: $ROOT" >&2
   exit 2
@@ -54,6 +63,7 @@ case "$GROUP" in
     ) ;;
   pdf) REPOS=("yfedoseev/pdf_oxide") ;;
   japanese) REPOS=("lindera/lindera") ;;
+  compare) REPOS=("daac-tools/vaporetto") ;;
 esac
 
 for repo in "${REPOS[@]}"; do
@@ -66,6 +76,10 @@ for repo in "${REPOS[@]}"; do
 done
 if "$DRY_RUN"; then exit 0; fi
 
+if [[ -L "$BASE" ]]; then
+  echo "BLOCKED: suspicious target symlink $BASE" >&2
+  exit 2
+fi
 mkdir -p -- "$BASE"
 if [[ -L "$BASE" || ! -d "$BASE" ]]; then
   echo "BLOCKED: suspicious target directory $BASE" >&2
@@ -104,9 +118,9 @@ for repo in "${REPOS[@]}"; do
             # mv -T -n protects existing checkout if another process created it.
             mv -T -n "$tmp/source" "$dest"
             if [[ -d "$dest/.git" ]]; then
-              licenses="$(find "$dest" -maxdepth 1 -type f \
+              licenses="$(find "$dest" -maxdepth 2 -path "$dest/.git" -prune -o -type f \
                 \( -iname 'LICENSE*' -o -iname 'COPYING*' -o -iname 'NOTICE*' \) \
-                -printf '%f,' | sed 's/,$//')"
+                -printf '%P\n' | LC_ALL=C sort | paste -sd, -)"
               printf '%s\t%s\t%s\t%s\n' "$url" "$sha" "$dest" "${licenses:-NOT_FOUND_VERIFY_MANUALLY}" >> "$MANIFEST"
               printf 'STAGED %s @ %s (license: %s)\n' "$name" "$sha" "${licenses:-NOT_FOUND}"
               ok=true

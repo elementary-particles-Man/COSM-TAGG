@@ -25,19 +25,19 @@ COSM-TAGG は、公開された知識と実装を積み重ねて開発されて�
 
 以下にも感謝を申し上げますが、**まだCOSM-TAGGに組み込んだと主張しません。** 先に開発支援フォルダで原LICENSE、辞書・データ、依存、資源負荷を調査します。
 
-| OSS / 作者・開発コミュニティ | 上流リポジトリ | Taggerへの期待／注意 |
-|---|---|---|
-| **PDF Oxide** | https://github.com/yfedoseev/pdf_oxide | PDF抽出。MIT OR Apache-2.0、NOTICE等は個別保持 |
-| **Charabia / Meilisearch** | https://github.com/meilisearch/charabia | 多言語正規化。コードMIT、辞書の権利は別途 |
-| **Lindera** | https://github.com/lindera/lindera | 日本語形態素解析。辞書IPADIC等は別途 |
-| **Vibrato / daac-tools** | https://github.com/daac-tools/vibrato | 日本語形態素解析。辞書の権利は別途 |
-| **keyword-tools / Aki** | https://github.com/akitenkrad/rs-keyword-tools | RAKE/YAKE等のキーフレーズ抽出 |
-| **yake-rust / Kyle Fahey** | https://github.com/quesurifn/yake-rust | Rust実装のYAKE系候補 |
-| **strsim-rs / RapidFuzz community** | https://github.com/rapidfuzz/strsim-rs | 文字列距離、表記揺れ候補 |
-| **Vaporetto / daac-tools** | https://github.com/daac-tools/vaporetto | 軽量日本語分割の比較候補 |
-| **Xberg / Kreuzberg** | https://github.com/xberg-io/xberg | 統合文書解析の設計・部分クレート比較。全体採用は予定せず |
-| **docling.rs / Docling community** | https://github.com/docling-project/docling.rs | 複雑文書・表・PDF構造解析の比較候補 |
-| **gline-rs** | https://github.com/fbilhaut/gline-rs | 後工程の任意意味解析候補。現時点では小型AI関連を後回し |
+| OSS / 作者・開発コミュニティ | 上流リポジトリ | 固定SHA（`dev_support` 取得済） | コードライセンス表示（個別確認状況） | Taggerへの期待／注意 |
+|---|---|---|---|---|
+| **PDF Oxide** | https://github.com/yfedoseev/pdf_oxide | `affb3356d5ea5640f6bb4af884955d0f712deb19` | `MIT OR Apache-2.0` + `NOTICE` | PDF抽出。Adobe CMap/Glyph List（BSD-3-Clause）、Core 14 AFM notice、TRADEMARKS.md を個別保持 |
+| **Charabia / Meilisearch** | https://github.com/meilisearch/charabia | `bc63b9860434f06cf78b51bb0eab00aaefb69f15` | `MIT` | 多言語正規化。`default` feature が `lindera/embed-unidic`・`embed-ko-dic`・`jieba-rs` を引くため、`default-features = false` と辞書権利確認が必須 |
+| **Lindera** | https://github.com/lindera/lindera | `d69797e4dea10be41563159a614c7b3acd4a1ee6` | `MIT` + 11種の `NOTICE.txt` | 日本語形態素解析（edition 2024）。IPADIC / UniDic / SudachiDict / CaboCha rule 等の権利は別途確認必須 |
+| **Vibrato / daac-tools** | https://github.com/daac-tools/vibrato | `45c7570c240a2a4b1f03e1320a5dfd277c690e94` | `MIT OR Apache-2.0` | 日本語形態素解析。辞書データ未同梱・別途権利確認必須 |
+| **Vaporetto / daac-tools** | https://github.com/daac-tools/vaporetto | `ea801a5fe05fb81d60339f88c7f739ca0cbd71ff` | `MIT OR Apache-2.0` | 軽量日本語分割の比較候補。モデル・辞書の権利は別途 |
+| **keyword-tools / Aki** | https://github.com/akitenkrad/rs-keyword-tools | `ac87155939ecabff6c8e1cea16cf68a29873bfb6` | `MIT` | キーフレーズ抽出候補。同梱キーワードDB権利および `reqwest` / `vibrato` 依存要精査 |
+| **yake-rust / Kyle Fahey** | https://github.com/quesurifn/yake-rust | `af346ef7c7336e899c6fec43e6448c34c928bd2f` | `MIT` | Rust実装のYAKE系候補 |
+| **strsim-rs / RapidFuzz community** | https://github.com/rapidfuzz/strsim-rs | `186d59bb71c7797915f9113f86489c9a4bf4268a` | `MIT` | 文字列距離、表記揺れ候補 |
+| **Xberg / Kreuzberg** | https://github.com/xberg-io/xberg | 未取得 | 未確認 | 統合文書解析の設計・部分クレート比較。全体採用は予定せず |
+| **docling.rs / Docling community** | https://github.com/docling-project/docling.rs | 未取得 | 未確認 | 複雑文書・表・PDF構造解析の比較候補 |
+| **gline-rs** | https://github.com/fbilhaut/gline-rs | 未取得 | 未確認 | 後工程の任意意味解析候補。現時点では小型AI関連を後回し |
 
 ### 辞書・モデル・追加データに関する注意
 
