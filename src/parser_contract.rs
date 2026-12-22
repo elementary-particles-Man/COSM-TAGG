@@ -72,9 +72,22 @@ pub struct NormalizedObservation {
 pub trait ReadSeek: Read + Seek {}
 impl<T: Read + Seek> ReadSeek for T {}
 
+/// Distinguishes whether a parser's `spans` labels represent semantic/content terms
+/// or structural/role markers (e.g. `"heading"`, `"query"`).
+/// Prevents structural role labels from leaking into semantic tag candidates without
+/// using string blacklists (COSM-TAGGER-B-010 T-001).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SpanKind {
+    Content,
+    Role,
+}
+
 /// 決定論的 Parser 委託契約
 pub trait ParserContract {
     fn meta(&self) -> ParserMeta;
+    fn span_kind(&self) -> SpanKind {
+        SpanKind::Content
+    }
     fn parse_slice(&self, input: &[u8], limits: &ResourceLimits) -> NormalizedObservation;
 }
 

@@ -1,4 +1,4 @@
-use crate::parser_contract::{ByteSpan, NormalizedObservation, ParseState, ParserContract, ParserMeta, ResourceLimits};
+use crate::parser_contract::{ByteSpan, NormalizedObservation, ParseState, ParserContract, ParserMeta, ResourceLimits, SpanKind};
 use pulldown_cmark::{Event, Parser, Tag, TagEnd};
 use sha2::{Digest, Sha256};
 
@@ -11,6 +11,10 @@ impl ParserContract for PageIndexMarkdownAdapter {
             revision: "0.13",
             feature_set: "adapter-markdown",
         }
+    }
+
+    fn span_kind(&self) -> SpanKind {
+        SpanKind::Role
     }
 
     fn parse_slice(&self, input: &[u8], limits: &ResourceLimits) -> NormalizedObservation {

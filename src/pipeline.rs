@@ -10,7 +10,8 @@
 //! Zero external dependencies when `default = []`. Never allocates TagIDs or writes to Authority/DB.
 
 use crate::parser_contract::{
-    run_isolated_slice, ByteSpan, NormalizedObservation, ParseState, ParserContract, ResourceLimits,
+    run_isolated_slice, ByteSpan, NormalizedObservation, ParseState, ParserContract,
+    ResourceLimits, SpanKind,
 };
 use crate::tag_quality::{
     consolidate_candidates, CandidateOrigin, CandidateProvenance, ControlledTagCandidate,
@@ -111,6 +112,10 @@ impl<'a> ParserContract for DynParser<'a> {
         self.0.meta()
     }
 
+    fn span_kind(&self) -> SpanKind {
+        self.0.span_kind()
+    }
+
     fn parse_slice(&self, input: &[u8], limits: &ResourceLimits) -> NormalizedObservation {
         self.0.parse_slice(input, limits)
     }
@@ -145,12 +150,15 @@ impl<'a> PipelineContext<'a> {
         };
 
         let obs = run_isolated_slice(&DynParser(parser), self.input, self.limits);
+        let span_kind = parser.span_kind();
         let mut emitted = 0usize;
 
         for (label, sp) in &obs.spans {
             if let Some(checked) = ByteSpan::checked_new(sp.start, sp.end, self.input.len()) {
                 self.all_spans.push(checked);
-                if !label.trim().is_empty() {
+                // Only emit content spans as semantic tag candidates; structural role spans
+                // still contribute to analyzed_ranges without leaking role names into candidates.
+                if span_kind == SpanKind::Content && !label.trim().is_empty() {
                     let origin = if obs.state == ParseState::Confirmed {
                         default_origin
                     } else {

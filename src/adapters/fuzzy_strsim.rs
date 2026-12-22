@@ -3,6 +3,7 @@ use strsim::jaro_winkler;
 use crate::normalize_label;
 use crate::parser_contract::{
     ByteSpan, NormalizedObservation, ParseState, ParserContract, ParserMeta, ResourceLimits,
+    SpanKind,
 };
 
 /// Deterministic fuzzy string similarity adapter backed by `strsim-rs` (0.11.1, MIT).
@@ -83,6 +84,10 @@ impl ParserContract for FuzzyStrsimAdapter {
             revision: "0.11.1+186d59bb",
             feature_set: "adapter-fuzzy",
         }
+    }
+
+    fn span_kind(&self) -> SpanKind {
+        SpanKind::Role
     }
 
     fn parse_slice(&self, input: &[u8], limits: &ResourceLimits) -> NormalizedObservation {

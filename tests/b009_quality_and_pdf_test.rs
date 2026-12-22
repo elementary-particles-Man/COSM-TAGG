@@ -130,7 +130,13 @@ fn b009_fp_breakdown_and_non_destructive_grouping() {
             );
         }
     }
-    assert_eq!(fp_labels.len(), 7, "must reproduce exact B-008 fp=7");
+    assert_eq!(
+        fp_labels.len(),
+        5,
+        "after B-010 SpanKind::Role fix, only the 5 statistical bigrams remain"
+    );
+    assert!(!fp_labels.contains("heading"));
+    assert!(!fp_labels.contains("query"));
 
     // Confirmed-only vs full pool evaluation.
     let (confirmed_m, full_m) = evaluate_quality_by_origin(&result.candidates, &expectation);
@@ -152,7 +158,7 @@ fn b009_fp_breakdown_and_non_destructive_grouping() {
     assert_eq!(confirmed_m.fn_count, 0);
     assert_eq!(confirmed_m.precision, 1.0);
     assert_eq!(confirmed_m.recall, 1.0);
-    assert_eq!(full_m.fp, 7);
+    assert_eq!(full_m.fp, 5);
 
     // Non-destructive grouping invariant: ZERO information loss.
     let groups = group_candidates(&result.candidates);
