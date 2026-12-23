@@ -1,0 +1,54 @@
+{
+  "work_id": "COSM-TAGGER-B-016",
+  "status": "PARTIAL",
+  "head_before": "3e013f74cf4fcd6ef8b9fec48f25db521bff2a17",
+  "video_adapter_real_execution": {
+    "feature": "adapter-video",
+    "backend": "ffmpeg/ffprobe 7.1.5 (Debian --enable-gpl, external non-linked CLI)",
+    "verified_formats": ["MP4", "MKV", "WebM"],
+    "frames_extracted_per_file": 2,
+    "frame_handoff_to_image_meta_adapter": "PASS (160x120)"
+  },
+  "nsfw_models_acquired": [
+    {
+      "model_id": "onnx-community/nsfw_image_detection-ONNX",
+      "hf_revision": "1ceb3c7fe1e9f3f2507e6df577437f23a9149fd5",
+      "file": "model.onnx",
+      "size_bytes": 343401688,
+      "sha256": "a4316a4fb750169ac4fcabaabee1fcbd982b0ee8c0cc63fe3e944954bb9a7d9c",
+      "license": "Apache-2.0 (base: Falconsai/nsfw_image_detection)",
+      "selected": true,
+      "load_ms": 387.9,
+      "infer_ms": 81.0,
+      "sample_jpg": { "normal": 0.9976, "nsfw": 0.0024 }
+    },
+    {
+      "model_id": "AdamCodd/vit-base-nsfw-detector",
+      "hf_revision": "8587de998f441aac03fdd57a85d2e4cb808c7d64",
+      "file": "model_quantized.onnx",
+      "size_bytes": 88500985,
+      "sha256": "432763a6899ebc418c55f784b98f90565e5fc694c778d2ffcb0294b12f6a7404",
+      "license": "Apache-2.0",
+      "selected": false,
+      "load_ms": 94.1,
+      "infer_ms": 178.4,
+      "sample_jpg": { "sfw": 0.858, "nsfw": 0.142 }
+    }
+  ],
+  "nsfw_runtime_comparison": {
+    "tract_onnx_0_21_10": "REJECTED (>120s stall on Optimum ViT ONNX graphs)",
+    "onnxruntime_1_32_0_cpu": "ADOPTED (81.0 ms on falconsai-fp32-224, isolated local venv, 0 new Cargo deps)"
+  },
+  "nsfw_real_inference": {
+    "image": { "file": "sample.jpg", "state": "SafeCandidate", "sfw": 0.9976, "nsfw": 0.0024, "infer_ms": 81.0, "deterministic": true },
+    "video_frame": { "file": "sample.mp4[0]", "frame_state": "SafeCandidate", "sfw": 0.9997, "nsfw": 0.0003, "infer_ms": 78.8, "partial_video_agg": "PartialFrameAnalysis" }
+  },
+  "actual_pass_fail_skip_not_run_counts": {
+    "no_default_features": { "pass": 22, "fail": 0, "skip": 0 },
+    "all_features_unshare_net": { "pass": 51, "fail": 0, "skip": 0 },
+    "not_run": ["nsfw positive eval corpus confusion matrix", "COSM-GPGPU GPU backend", "avi/mpeg-ts/subtitle real fixtures"]
+  },
+  "offline_execution_results": "PASS (cargo --offline + Linux unshare -r -n)",
+  "dependency_changes": "none (0 new Cargo crates; tract-onnx removed after benchmark)",
+  "rollback_paths": ["git revert HEAD"]
+}

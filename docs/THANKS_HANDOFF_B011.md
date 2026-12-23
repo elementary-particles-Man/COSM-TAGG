@@ -28,6 +28,8 @@
 | **mail-parser** (`stalwartlabs/mail-parser`) | `0.9.4` | Apache-2.0 OR MIT | オフライン EML/MIME 解析 (`adapter-mail`) |
 | **image** (`image-rs/image`) | `0.25.10` | MIT OR Apache-2.0 | 画像寸法・色空間・透過 (`adapter-image`) |
 | **lofty** (`Serial-ATA/lofty-rs`) | `0.22.4` | MIT OR Apache-2.0 | オフライン音声メタデータ/タグ (`adapter-audio`) |
+| **FFmpeg / ffprobe** (external CLI) | `7.1.5` | GPL (`--enable-gpl`, 非リンク) | 動画トラック解析・フレーム抽出 (`adapter-video`) |
+| **ONNX Runtime** + **Falconsai NSFW ONNX** | `1.32.0` / `1ceb3c7f` | MIT / Apache-2.0 | オフラインCPU NSFW推論 (`adapter-nsfw`) |
 | **zstd** / **zstd-sys** | `0.13.6` / `2.2.0+zstd.1.6.0` | `BSD-3-Clause` / `BSD-3-Clause AND BSD-2-Clause` | 辞書展開（C FFI 含む） |
 
 ## 外部辞書・第三者 NOTICE

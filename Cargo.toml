@@ -30,6 +30,8 @@ adapter-office = ["dep:office_oxide"]
 adapter-mail = ["dep:mail-parser"]
 adapter-image = ["dep:image"]
 adapter-audio = ["dep:lofty"]
+adapter-video = []
+adapter-nsfw = []
 all-adapters = [
     "adapter-infer",
     "adapter-markdown",
@@ -46,6 +48,8 @@ all-adapters = [
     "adapter-mail",
     "adapter-image",
     "adapter-audio",
+    "adapter-video",
+    "adapter-nsfw",
 ]
 
 [dependencies]

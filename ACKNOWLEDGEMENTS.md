@@ -28,6 +28,8 @@ COSM-TAGG は、公開された知識と実装を積み重ねて開発されて�
 | **mail-parser** | https://github.com/stalwartlabs/mail-parser | オフライン EML/MIME メール解析（0.9.4, Apache-2.0 OR MIT） | 実装済み `adapter-mail` (B-012) |
 | **image** | https://github.com/image-rs/image | 画像形式・解像度・色空間・透過抽出（0.25.10, MIT OR Apache-2.0） | 実装済み `adapter-image` (B-014) |
 | **lofty** | https://github.com/Serial-ATA/lofty-rs | オフライン音声メタデータ/タグ抽出（0.22.4, MIT OR Apache-2.0） | 実装済み `adapter-audio` (B-015) |
+| **FFmpeg / ffprobe** | https://ffmpeg.org/ | 外部CLIによる動画トラック解析・フレーム抽出（Debian 7.1.5, `--enable-gpl`、非リンク呼び出し） | 実装済み `adapter-video` (B-016) |
+| **ONNX Runtime + Falconsai NSFW** | https://github.com/microsoft/onnxruntime / https://huggingface.co/onnx-community/nsfw_image_detection-ONNX | オフラインCPU NSFW分類（ORT 1.32.0 MIT / モデル `Apache-2.0`、`1ceb3c7f`） | 実装済み `adapter-nsfw` (B-016) |
 
 ### 外部辞書資産（コード非同梱・ローカル固定検証済）
 

@@ -42,3 +42,9 @@ pub mod image_meta;
 
 #[cfg(feature = "adapter-audio")]
 pub mod audio_lofty;
+
+#[cfg(feature = "adapter-video")]
+pub mod video_ffmpeg;
+
+#[cfg(feature = "adapter-nsfw")]
+pub mod nsfw_ort;
