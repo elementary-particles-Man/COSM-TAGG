@@ -26,6 +26,7 @@
 | **quick-xml** (`tafia/quick-xml`) | `0.42.0` | MIT | ストリーミング XML/XHTML (`adapter-xml`) |
 | **office_oxide** | `0.1.17` | MIT OR Apache-2.0 | Office文書論理抽出 (`adapter-office`) |
 | **mail-parser** (`stalwartlabs/mail-parser`) | `0.9.4` | Apache-2.0 OR MIT | オフライン EML/MIME 解析 (`adapter-mail`) |
+| **image** (`image-rs/image`) | `0.25.10` | MIT OR Apache-2.0 | 画像寸法・色空間・透過 (`adapter-image`) |
 | **zstd** / **zstd-sys** | `0.13.6` / `2.2.0+zstd.1.6.0` | `BSD-3-Clause` / `BSD-3-Clause AND BSD-2-Clause` | 辞書展開（C FFI 含む） |
 
 ## 外部辞書・第三者 NOTICE

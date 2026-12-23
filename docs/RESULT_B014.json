@@ -1,0 +1,32 @@
+{
+  "work_id": "COSM-TAGGER-B-014",
+  "status": "PARTIAL",
+  "head_before": "a8a48cf06804e122a22460254f99d2530c14e820",
+  "implemented": [
+    "adapter-image (src/adapters/image_meta.rs, image 0.25.10, MIT OR Apache-2.0)",
+    "nsfw_contract (src/nsfw_contract.rs, zero-dependency non-SFW-defaulting contract)"
+  ],
+  "image_formats_verified": ["Png", "Gif", "Bmp", "Tiff"],
+  "nom_exif_license_verified": "MIT License (Copyright (c) 2024 Min Deng)",
+  "nsfw_invariants": {
+    "undetermined_never_sfw": true,
+    "partial_video_never_sfw": true,
+    "single_nsfw_frame_escalates": true,
+    "permission_mutation": false,
+    "ai_model_status": "DEFERRED (ModelUnavailable)"
+  },
+  "actual_pass_fail_skip_not_run_counts": {
+    "no_default_features": { "pass": 22, "fail": 0, "skip": 0 },
+    "all_features_unshare_net": { "pass": 47, "fail": 0, "skip": 0 },
+    "not_run": ["audio metadata (lofty/symphonia)", "mkv/webm/avi/mpeg-ts video containers", "frame extraction", "nsfw model evaluation"]
+  },
+  "offline_execution_results": "PASS (cargo --offline + Linux unshare -r -n)",
+  "dependency_changes": "enabled optional image 0.25.10 (+49 locked transitive deps for gif/webp/qoi/ravif/exr); default=[] zero-dep core preserved",
+  "rollback_paths": ["git revert HEAD"],
+  "remaining_blocked_items": [
+    "Audio/video container adapters (lofty/symphonia/mkv/webm/avi/mpeg-ts)",
+    "Video frame extraction & subtitle track extraction",
+    "NSFW classifier model evaluation (small_ai_deferred)",
+    "Formal COSM-OS/DB Authority connection (WAIT_UPSTREAM)"
+  ]
+}

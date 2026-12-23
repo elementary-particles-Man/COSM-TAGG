@@ -36,3 +36,6 @@ pub mod office_doc;
 
 #[cfg(feature = "adapter-mail")]
 pub mod mail_eml;
+
+#[cfg(feature = "adapter-image")]
+pub mod image_meta;
