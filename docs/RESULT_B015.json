@@ -1,0 +1,33 @@
+{
+  "work_id": "COSM-TAGGER-B-015",
+  "status": "PARTIAL",
+  "head_before": "3873d00e283b75de8f8efb4e7e37a7bdbc7caae4",
+  "audio_real_file_analysis": {
+    "feature": "adapter-audio",
+    "crate": "lofty 0.22.4 (MIT OR Apache-2.0)",
+    "verified": [
+      { "file": "sample.mp3", "type": "Mpeg", "dur_ms": 549, "sr": 44100, "ch": 1, "title": "COSM Audio Title" },
+      { "file": "sample.flac", "type": "Flac", "dur_ms": 500, "sr": 44100, "ch": 1, "title": "COSM FLAC Title" },
+      { "file": "sample.wav", "type": "Wav", "dur_ms": 500, "sr": 44100, "ch": 1, "title": "COSM WAV Title" },
+      { "file": "sample.ogg", "type": "Vorbis", "dur_ms": 500, "sr": 44100, "ch": 1, "title": "COSM OGG Title" }
+    ]
+  },
+  "image_real_file_analysis": [
+    { "file": "sample.jpg", "format": "Jpeg", "width": 32, "height": 24, "color": "Rgb8" },
+    { "file": "sample.webp", "format": "WebP", "width": 32, "height": 24, "color": "Rgb8" }
+  ],
+  "video_ffprobe_baseline": [
+    { "file": "sample.mp4", "video": "h264 160x120 10fps", "audio": "aac", "duration_s": 0.5 },
+    { "file": "sample.mkv", "video": "h264 160x120 10fps", "audio": "aac", "duration_s": 0.523 },
+    { "file": "sample.webm", "video": "vp8 160x120 10fps", "audio": "vorbis", "duration_s": 0.503 }
+  ],
+  "nsfw_real_inference": "BLOCKED / NOT_RUN (no vetted ONNX NSFW model weights in dev_support and no onnxruntime installed; non-SFW-defaulting contract maintained)",
+  "actual_pass_fail_skip_not_run_counts": {
+    "no_default_features": { "pass": 22, "fail": 0, "skip": 0 },
+    "all_features_unshare_net": { "pass": 49, "fail": 0, "skip": 0 },
+    "not_run": ["rust video container parser (mkv/webm/avi/mpeg-ts)", "video frame extraction", "nsfw real ONNX inference"]
+  },
+  "offline_execution_results": "PASS (cargo --offline + Linux unshare -r -n)",
+  "dependency_changes": "added lofty 0.22.4 (+3 transitive crates: lofty_attr, ogg_pager, data-encoding); default=[] zero-dep core preserved",
+  "rollback_paths": ["git revert HEAD"]
+}

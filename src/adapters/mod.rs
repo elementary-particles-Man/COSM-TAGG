@@ -39,3 +39,6 @@ pub mod mail_eml;
 
 #[cfg(feature = "adapter-image")]
 pub mod image_meta;
+
+#[cfg(feature = "adapter-audio")]
+pub mod audio_lofty;

@@ -27,6 +27,7 @@ COSM-TAGG は、公開された知識と実装を積み重ねて開発されて�
 | **office_oxide** | https://crates.io/crates/office_oxide | Office文書（DOCX/XLSX/PPTX/DOC/XLS/PPT）論理抽出（0.1.17, MIT OR Apache-2.0） | 実装済み `adapter-office` (B-012) |
 | **mail-parser** | https://github.com/stalwartlabs/mail-parser | オフライン EML/MIME メール解析（0.9.4, Apache-2.0 OR MIT） | 実装済み `adapter-mail` (B-012) |
 | **image** | https://github.com/image-rs/image | 画像形式・解像度・色空間・透過抽出（0.25.10, MIT OR Apache-2.0） | 実装済み `adapter-image` (B-014) |
+| **lofty** | https://github.com/Serial-ATA/lofty-rs | オフライン音声メタデータ/タグ抽出（0.22.4, MIT OR Apache-2.0） | 実装済み `adapter-audio` (B-015) |
 
 ### 外部辞書資産（コード非同梱・ローカル固定検証済）
 

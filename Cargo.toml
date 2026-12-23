@@ -29,6 +29,7 @@ adapter-xml = ["dep:quick-xml"]
 adapter-office = ["dep:office_oxide"]
 adapter-mail = ["dep:mail-parser"]
 adapter-image = ["dep:image"]
+adapter-audio = ["dep:lofty"]
 all-adapters = [
     "adapter-infer",
     "adapter-markdown",
@@ -44,6 +45,7 @@ all-adapters = [
     "adapter-office",
     "adapter-mail",
     "adapter-image",
+    "adapter-audio",
 ]
 
 [dependencies]
@@ -65,3 +67,4 @@ quick-xml = { version = "0.42.0", optional = true }
 office_oxide = { version = "0.1.17", optional = true }
 mail-parser = { version = "0.9", optional = true }
 image = { version = "0.25.10", optional = true }
+lofty = { version = "0.22", optional = true }
