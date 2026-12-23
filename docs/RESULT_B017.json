@@ -1,0 +1,37 @@
+{
+  "work_id": "COSM-TAGGER-B-017",
+  "status": "PARTIAL",
+  "head_before": "47d9b4d08222d4ee511346d811a92b1272566582",
+  "persistent_inference_session": {
+    "type": "OrtNsfwSession (--serve JSONL worker)",
+    "load_ms_once": 414.8,
+    "mp4_frames": 3,
+    "mp4_infer_sum_ms": 228.2,
+    "gif_frames": 3,
+    "gif_infer_sum_ms": 177.2,
+    "e2e_ms": 1098,
+    "partial_video_state": "PartialFrameAnalysis"
+  },
+  "video_format_expansion": [
+    { "file": "sample.mov", "v": 1, "a": 1, "s": 0 },
+    { "file": "sample.avi", "v": 1, "a": 1, "s": 0 },
+    { "file": "sample.ts", "v": 1, "a": 2, "s": 0 },
+    { "file": "sample_sub.mkv", "v": 1, "a": 1, "s": 1 }
+  ],
+  "security_hardening": ["rejected '-' prefixed paths in FfmpegVideoAdapter", "child process kill+wait on Drop in OrtNsfwSession"],
+  "glimmer_audit_open_items": [
+    "CRITICAL: add subprocess timeouts and bounded streaming stdout/stderr reads",
+    "CRITICAL: pin absolute paths for ffmpeg/ffprobe instead of PATH lookup",
+    "HIGH: verify model SHA-256 at runtime and set PIL.Image.MAX_IMAGE_PIXELS",
+    "HIGH: validate PNG IEND/CRC on frame split and compare FPS as rationals",
+    "MEDIUM: harden parse_json_f32 against whitespace/malformed values"
+  ],
+  "actual_pass_fail_skip_not_run_counts": {
+    "no_default_features": { "pass": 22, "fail": 0, "skip": 0 },
+    "all_features_unshare_net": { "pass": 53, "fail": 0, "skip": 0 },
+    "not_run": ["nsfw positive adult eval dataset confusion matrix", "native rust ort crate", "COSM-GPGPU GPU backend"]
+  },
+  "offline_execution_results": "PASS (cargo --offline + Linux unshare -r -n)",
+  "dependency_changes": "none (zero-dependency core preserved)",
+  "rollback_paths": ["git revert HEAD"]
+}

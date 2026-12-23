@@ -50,6 +50,20 @@ impl FfmpegVideoAdapter {
                 spans: Vec::new(),
             };
         }
+        // Reject paths starting with '-' to prevent CLI option injection.
+        if path
+            .to_str()
+            .map(|s| s.starts_with('-'))
+            .unwrap_or(false)
+        {
+            return NormalizedObservation {
+                meta,
+                state: ParseState::Unsupported,
+                source_sha256_hex: None,
+                attributes: vec![("error".to_string(), "unsafe_option_prefix_path".to_string())],
+                spans: Vec::new(),
+            };
+        }
 
         let output = match Command::new("ffprobe")
             .args([
@@ -147,6 +161,13 @@ impl FfmpegVideoAdapter {
     ) -> Result<FrameExtractionResult, String> {
         if !path.exists() {
             return Err("file_not_found".to_string());
+        }
+        if path
+            .to_str()
+            .map(|s| s.starts_with('-'))
+            .unwrap_or(false)
+        {
+            return Err("unsafe_option_prefix_path".to_string());
         }
         let safe_interval = interval_ms.max(100);
         let fps_expr = format!("fps=1000/{safe_interval}");

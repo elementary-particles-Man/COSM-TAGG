@@ -86,3 +86,121 @@ impl OrtNsfwAdapter {
         Ok((assessment, sfw, nsfw, load_ms, infer_ms))
     }
 }
+
+/// Persistent resident ONNX Runtime worker session (COSM-TAGGER-B-017 T-003).
+/// Loads the ONNX model ONCE and reuses it across multiple images/video frames over stdin/stdout JSONL.
+pub struct OrtNsfwSession {
+    child: std::process::Child,
+    stdin: std::process::ChildStdin,
+    stdout: std::io::BufReader<std::process::ChildStdout>,
+    pub load_ms: f32,
+    pub model_id: String,
+    pub model_revision: String,
+    pub model_sha256: String,
+    pub nsfw_threshold: f32,
+}
+
+impl OrtNsfwSession {
+    pub fn spawn(adapter: &OrtNsfwAdapter) -> Result<Self, String> {
+        use std::io::BufRead;
+        use std::process::Stdio;
+
+        if !adapter.python_bin.exists() {
+            return Err("ort_python_venv_missing".to_string());
+        }
+        if !adapter.model_path.exists() {
+            return Err("onnx_model_missing".to_string());
+        }
+
+        let mut child = Command::new(&adapter.python_bin)
+            .arg(&adapter.helper_script)
+            .arg("--serve")
+            .arg(&adapter.model_path)
+            .arg(adapter.input_size.to_string())
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .map_err(|e| format!("ort_spawn_err: {e}"))?;
+
+        let stdin = child.stdin.take().ok_or("ort_stdin_missing")?;
+        let mut stdout = std::io::BufReader::new(child.stdout.take().ok_or("ort_stdout_missing")?);
+
+        let mut ready_line = String::new();
+        stdout
+            .read_line(&mut ready_line)
+            .map_err(|e| format!("ort_ready_read_err: {e}"))?;
+        if !ready_line.contains("\"ready\": true") && !ready_line.contains("\"ready\":true") {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(format!("ort_ready_failed: {}", ready_line.trim()));
+        }
+        let load_ms = parse_json_f32(&ready_line, "load_ms").unwrap_or(0.0);
+
+        Ok(Self {
+            child,
+            stdin,
+            stdout,
+            load_ms,
+            model_id: adapter.model_id.clone(),
+            model_revision: adapter.model_revision.clone(),
+            model_sha256: adapter.model_sha256.clone(),
+            nsfw_threshold: adapter.nsfw_threshold,
+        })
+    }
+
+    /// Classifies an image path using the already-loaded resident ORT session (zero model reload).
+    pub fn classify_next(&mut self, image_path: &Path) -> Result<(NsfwAssessment, f32, f32, f32), String> {
+        use std::io::{BufRead, Write};
+
+        if !image_path.exists() {
+            return Err("image_path_missing".to_string());
+        }
+        let path_str = image_path
+            .to_str()
+            .ok_or_else(|| "non_utf8_image_path".to_string())?;
+        if path_str.contains('\n') || path_str.contains('\r') {
+            return Err("invalid_newline_in_path".to_string());
+        }
+
+        writeln!(self.stdin, "{path_str}").map_err(|e| format!("ort_write_err: {e}"))?;
+        self.stdin.flush().map_err(|e| format!("ort_flush_err: {e}"))?;
+
+        let mut resp = String::new();
+        self.stdout
+            .read_line(&mut resp)
+            .map_err(|e| format!("ort_read_err: {e}"))?;
+        if resp.contains("\"error\"") {
+            return Err(format!("ort_infer_err: {}", resp.trim()));
+        }
+
+        let sfw = parse_json_f32(&resp, "sfw").ok_or_else(|| format!("bad_json_sfw: {resp}"))?;
+        let nsfw = parse_json_f32(&resp, "nsfw").ok_or_else(|| format!("bad_json_nsfw: {resp}"))?;
+        let infer_ms = parse_json_f32(&resp, "infer_ms").unwrap_or(0.0);
+
+        let state = if nsfw >= self.nsfw_threshold {
+            NsfwState::NsfwCandidate
+        } else {
+            NsfwState::SafeCandidate
+        };
+        let assessment = NsfwAssessment {
+            state,
+            model_id: Some(self.model_id.clone()),
+            model_revision: Some(self.model_revision.clone()),
+            analyzed_frames: 1,
+            total_frames: Some(1),
+            evidence: format!(
+                "backend=onnxruntime-cpu-persistent;sha256={};sfw={sfw:.4};nsfw={nsfw:.4};infer_ms={infer_ms:.1}",
+                self.model_sha256
+            ),
+        };
+        Ok((assessment, sfw, nsfw, infer_ms))
+    }
+}
+
+impl Drop for OrtNsfwSession {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}

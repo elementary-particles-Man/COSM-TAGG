@@ -1,41 +1,77 @@
 #!/usr/bin/env python3
 """Offline CPU ONNX NSFW inference helper for COSM-TAGG (adapter-nsfw).
 Zero network access; invoked as a local subprocess with pinned model & SHA-256.
+Supports one-shot mode (<model.onnx> <size> <image_path>) and persistent
+--serve mode (--serve <model.onnx> <size>) reading image paths line-by-line from stdin.
 """
 import json, sys, time
 import numpy as np
 import onnxruntime as ort
 from PIL import Image
 
-def main() -> int:
-    if len(sys.argv) != 4:
-        print(json.dumps({"error": "usage: nsfw_infer_ort.py <model.onnx> <size> <image_path>"}))
-        return 2
-    model_path, size_str, img_path = sys.argv[1], sys.argv[2], sys.argv[3]
-    size = int(size_str)
 
+def load_session(model_path: str):
     t0 = time.perf_counter()
     sess = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
     load_ms = (time.perf_counter() - t0) * 1000.0
-
     in_name = sess.get_inputs()[0].name
+    return sess, in_name, load_ms
+
+
+def infer_one(sess, in_name: str, size: int, img_path: str):
     img = Image.open(img_path).convert("RGB").resize((size, size))
     arr = (np.asarray(img, dtype=np.float32) / 255.0 - 0.5) / 0.5
     inp = np.transpose(arr, (2, 0, 1))[None, ...]
-
     t1 = time.perf_counter()
     logits = sess.run(None, {in_name: inp})[0][0]
     infer_ms = (time.perf_counter() - t1) * 1000.0
-
     e = np.exp(logits - np.max(logits))
     probs = e / e.sum()
-    print(json.dumps({
-        "sfw": float(probs[0]),
-        "nsfw": float(probs[1]),
-        "load_ms": round(load_ms, 2),
-        "infer_ms": round(infer_ms, 2),
-    }))
-    return 0
+    return float(probs[0]), float(probs[1]), infer_ms
+
+
+def main() -> int:
+    if len(sys.argv) == 4 and sys.argv[1] == "--serve":
+        model_path, size = sys.argv[2], int(sys.argv[3])
+        sess, in_name, load_ms = load_session(model_path)
+        # Ready handshake with initial load time
+        print(json.dumps({"ready": True, "load_ms": round(load_ms, 2)}), flush=True)
+        for line in sys.stdin:
+            img_path = line.strip()
+            if not img_path:
+                continue
+            try:
+                sfw, nsfw, infer_ms = infer_one(sess, in_name, size, img_path)
+                print(
+                    json.dumps({
+                        "sfw": sfw,
+                        "nsfw": nsfw,
+                        "infer_ms": round(infer_ms, 2),
+                    }),
+                    flush=True,
+                )
+            except Exception as exc:
+                print(json.dumps({"error": str(exc)}), flush=True)
+        return 0
+
+    if len(sys.argv) == 4:
+        model_path, size, img_path = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+        sess, in_name, load_ms = load_session(model_path)
+        sfw, nsfw, infer_ms = infer_one(sess, in_name, size, img_path)
+        print(
+            json.dumps({
+                "sfw": sfw,
+                "nsfw": nsfw,
+                "load_ms": round(load_ms, 2),
+                "infer_ms": round(infer_ms, 2),
+            }),
+            flush=True,
+        )
+        return 0
+
+    print(json.dumps({"error": "invalid arguments"}), flush=True)
+    return 2
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
