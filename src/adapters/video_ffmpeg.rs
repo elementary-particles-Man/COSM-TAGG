@@ -28,12 +28,86 @@ pub struct FrameExtractionResult {
     pub truncated: bool,
 }
 
+const DEFAULT_FFPROBE_BIN: &str = "/usr/bin/ffprobe";
+const DEFAULT_FFMPEG_BIN: &str = "/usr/bin/ffmpeg";
+const MAX_FFPROBE_OUTPUT_BYTES: u64 = 4 * 1024 * 1024;
+const PNG_IEND_TRAILER: &[u8; 12] = b"\x00\x00\x00\x00IEND\xAE\x42\x60\x82";
+
+/// Compares two `num/den` rational frame rates exactly using u128 cross-multiplication.
+/// Returns `true` when both are valid non-zero rationals and represent different rates (VFR).
+pub fn is_vfr_ratio(r_fps: &str, avg_fps: &str) -> bool {
+    let parse = |s: &str| -> Option<(u128, u128)> {
+        let (n, d) = s.split_once('/')?;
+        let num = n.parse::<u128>().ok()?;
+        let den = d.parse::<u128>().ok()?;
+        if num == 0 || den == 0 {
+            None
+        } else {
+            Some((num, den))
+        }
+    };
+    match (parse(r_fps), parse(avg_fps)) {
+        (Some((n1, d1)), Some((n2, d2))) => n1.saturating_mul(d2) != n2.saturating_mul(d1),
+        _ => false,
+    }
+}
+
+fn read_bounded<R: std::io::Read>(reader: R, max_bytes: u64) -> Vec<u8> {
+    use std::io::Read;
+    let mut out = Vec::new();
+    let _ = reader.take(max_bytes).read_to_end(&mut out);
+    out
+}
+
+/// Splits concatenated PNG frames strictly by PNG magic header and 12-byte IEND trailer.
+pub fn split_png_frames(bytes: &[u8]) -> Vec<Vec<u8>> {
+    const PNG_MAGIC: &[u8; 8] = b"\x89PNG\r\n\x1a\n";
+    let mut frames = Vec::new();
+    let mut pos = 0usize;
+    while pos < bytes.len() {
+        let Some(rel_start) = bytes[pos..].windows(8).position(|w| w == PNG_MAGIC) else {
+            break;
+        };
+        let img_start = pos + rel_start;
+        let search_from = img_start + 8;
+        if search_from >= bytes.len() {
+            break;
+        }
+        let Some(rel_end) = bytes[search_from..]
+            .windows(PNG_IEND_TRAILER.len())
+            .position(|w| w == PNG_IEND_TRAILER)
+        else {
+            break;
+        };
+        let img_end = search_from + rel_end + PNG_IEND_TRAILER.len();
+        frames.push(bytes[img_start..img_end].to_vec());
+        pos = img_end;
+    }
+    frames
+}
+
 impl FfmpegVideoAdapter {
     pub fn meta() -> ParserMeta {
         ParserMeta {
             parser_id: "ffmpeg+ffprobe",
             revision: "7.1.5-external-cli",
             feature_set: "adapter-video",
+        }
+    }
+
+    fn ffprobe_bin() -> &'static str {
+        if Path::new(DEFAULT_FFPROBE_BIN).exists() {
+            DEFAULT_FFPROBE_BIN
+        } else {
+            "ffprobe"
+        }
+    }
+
+    fn ffmpeg_bin() -> &'static str {
+        if Path::new(DEFAULT_FFMPEG_BIN).exists() {
+            DEFAULT_FFMPEG_BIN
+        } else {
+            "ffmpeg"
         }
     }
 
@@ -65,7 +139,7 @@ impl FfmpegVideoAdapter {
             };
         }
 
-        let output = match Command::new("ffprobe")
+        let mut child = match Command::new(Self::ffprobe_bin())
             .args([
                 "-v",
                 "error",
@@ -75,9 +149,33 @@ impl FfmpegVideoAdapter {
                 "compact",
             ])
             .arg(path)
-            .output()
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::piped())
+            .spawn()
         {
-            Ok(o) => o,
+            Ok(c) => c,
+            Err(err) => {
+                return NormalizedObservation {
+                    meta,
+                    state: ParseState::ParserFailure,
+                    source_sha256_hex: None,
+                    attributes: vec![("error".to_string(), err.to_string())],
+                    spans: Vec::new(),
+                };
+            }
+        };
+        let stdout_bytes = child
+            .stdout
+            .take()
+            .map(|r| read_bounded(r, MAX_FFPROBE_OUTPUT_BYTES))
+            .unwrap_or_default();
+        let stderr_bytes = child
+            .stderr
+            .take()
+            .map(|r| read_bounded(r, 64 * 1024))
+            .unwrap_or_default();
+        let status = match child.wait() {
+            Ok(s) => s,
             Err(err) => {
                 return NormalizedObservation {
                     meta,
@@ -89,20 +187,20 @@ impl FfmpegVideoAdapter {
             }
         };
 
-        if !output.status.success() {
+        if !status.success() {
             return NormalizedObservation {
                 meta,
                 state: ParseState::Corrupted,
                 source_sha256_hex: None,
                 attributes: vec![(
                     "stderr".to_string(),
-                    String::from_utf8_lossy(&output.stderr).trim().to_string(),
+                    String::from_utf8_lossy(&stderr_bytes).trim().to_string(),
                 )],
                 spans: Vec::new(),
             };
         }
 
-        let stdout = String::from_utf8_lossy(&output.stdout);
+        let stdout = String::from_utf8_lossy(&stdout_bytes);
         let mut attributes = Vec::new();
         let mut video_tracks = 0usize;
         let mut audio_tracks = 0usize;
@@ -121,7 +219,7 @@ impl FfmpegVideoAdapter {
                             avg_fps = v;
                         }
                     }
-                    if !r_fps.is_empty() && !avg_fps.is_empty() && r_fps != avg_fps {
+                    if is_vfr_ratio(r_fps, avg_fps) {
                         attributes.push((format!("video_{video_tracks}_vfr"), "true".to_string()));
                     }
                     attributes.push((format!("video_track_{video_tracks}"), line.to_string()));
@@ -173,7 +271,7 @@ impl FfmpegVideoAdapter {
         let fps_expr = format!("fps=1000/{safe_interval}");
         let bounded = max_frames.min(limits.max_results);
 
-        let output = Command::new("ffmpeg")
+        let mut child = Command::new(Self::ffmpeg_bin())
             .args(["-hide_banner", "-loglevel", "error", "-i"])
             .arg(path)
             .args([
@@ -187,39 +285,38 @@ impl FfmpegVideoAdapter {
                 "png",
                 "-",
             ])
-            .output()
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::piped())
+            .spawn()
             .map_err(|e| e.to_string())?;
 
-        if !output.status.success() {
-            return Err(String::from_utf8_lossy(&output.stderr).trim().to_string());
+        let bytes = child
+            .stdout
+            .take()
+            .map(|r| read_bounded(r, limits.max_read_bytes as u64))
+            .unwrap_or_default();
+        let stderr_bytes = child
+            .stderr
+            .take()
+            .map(|r| read_bounded(r, 64 * 1024))
+            .unwrap_or_default();
+        let status = child.wait().map_err(|e| e.to_string())?;
+
+        if !status.success() {
+            return Err(String::from_utf8_lossy(&stderr_bytes).trim().to_string());
         }
 
-        // Split concatenated PNG stream on PNG magic signature + IEND chunk boundary.
-        let mut frames = Vec::new();
-        let bytes = &output.stdout;
-        const PNG_MAGIC: &[u8; 8] = b"\x89PNG\r\n\x1a\n";
-        let mut start = 0usize;
-        let mut idx = 0usize;
-        while start < bytes.len() {
-            let Some(rel) = bytes[start..].windows(8).position(|w| w == PNG_MAGIC) else {
-                break;
-            };
-            let img_start = start + rel;
-            let next_start = bytes[img_start + 8..]
-                .windows(8)
-                .position(|w| w == PNG_MAGIC)
-                .map(|r| img_start + 8 + r)
-                .unwrap_or(bytes.len());
-            frames.push(ExtractedFrame {
+        let frames: Vec<ExtractedFrame> = split_png_frames(&bytes)
+            .into_iter()
+            .enumerate()
+            .map(|(idx, png_bytes)| ExtractedFrame {
                 index: idx,
                 approx_pts_ms: (idx as u64).saturating_mul(safe_interval),
-                png_bytes: bytes[img_start..next_start].to_vec(),
-            });
-            idx += 1;
-            start = next_start;
-        }
+                png_bytes,
+            })
+            .collect();
 
-        let truncated = frames.len() >= bounded;
+        let truncated = bounded > 0 && frames.len() >= bounded;
         Ok(FrameExtractionResult {
             frames,
             interval_ms: safe_interval,

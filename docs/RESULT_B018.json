@@ -1,0 +1,23 @@
+{
+  "work_id": "COSM-TAGGER-B-018",
+  "status": "PASS",
+  "head_before": "b99d500ea5c6550c725dd7e856650bde6312ee6b",
+  "hardened": [
+    "video_ffmpeg.rs: absolute /usr/bin/ffprobe & /usr/bin/ffmpeg preference",
+    "video_ffmpeg.rs: bounded stdout/stderr reads",
+    "video_ffmpeg.rs: rational u128 VFR comparison (is_vfr_ratio)",
+    "video_ffmpeg.rs: strict PNG magic + IEND trailer splitting (split_png_frames)",
+    "video_ffmpeg.rs: fixed truncated check when bounded == 0",
+    "nsfw_infer_ort.py: PIL.Image.MAX_IMAGE_PIXELS = 64_000_000",
+    "nsfw_infer_ort.py & nsfw_ort.rs: runtime model SHA-256 verification on --serve startup",
+    "nsfw_ort.rs: strict whitespace-tolerant parse_json_f32 rejecting NaN/Infinity/malformed exponents"
+  ],
+  "actual_pass_fail_skip_not_run_counts": {
+    "no_default_features": { "pass": 22, "fail": 0, "skip": 0 },
+    "all_features_unshare_net": { "pass": 55, "fail": 0, "skip": 0 },
+    "not_run_inherited": ["nsfw positive adult eval dataset confusion matrix", "native rust ort crate", "COSM-GPGPU GPU backend", "formal COSM-OS/DB Authority connection (WAIT_UPSTREAM)"]
+  },
+  "offline_execution_results": "PASS (cargo --offline + Linux unshare -r -n)",
+  "dependency_changes": "none (zero-dependency core preserved)",
+  "rollback_paths": ["git revert HEAD"]
+}

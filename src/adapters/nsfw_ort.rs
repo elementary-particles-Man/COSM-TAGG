@@ -22,14 +22,26 @@ pub struct OrtNsfwAdapter {
     pub nsfw_threshold: f32,
 }
 
-fn parse_json_f32(json: &str, key: &str) -> Option<f32> {
-    let needle = format!("\"{key}\":");
+/// Strict, whitespace-tolerant JSON numeric field extractor.
+/// Rejects `NaN`, `Infinity`, and malformed trailing exponents.
+pub fn parse_json_f32(json: &str, key: &str) -> Option<f32> {
+    let needle = format!("\"{key}\"");
     let pos = json.find(&needle)?;
-    let rest = json[pos + needle.len()..].trim_start();
+    let after_key = json[pos + needle.len()..].trim_start();
+    let rest = after_key.strip_prefix(':')?.trim_start();
     let end = rest
         .find(|c: char| !(c.is_ascii_digit() || c == '.' || c == '-' || c == 'e' || c == 'E' || c == '+'))
         .unwrap_or(rest.len());
-    rest[..end].parse::<f32>().ok()
+    let token = &rest[..end];
+    if token.is_empty() {
+        return None;
+    }
+    let val = token.parse::<f32>().ok()?;
+    if val.is_finite() {
+        Some(val)
+    } else {
+        None
+    }
 }
 
 impl OrtNsfwAdapter {
@@ -117,6 +129,7 @@ impl OrtNsfwSession {
             .arg("--serve")
             .arg(&adapter.model_path)
             .arg(adapter.input_size.to_string())
+            .arg(&adapter.model_sha256)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
