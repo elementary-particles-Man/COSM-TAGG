@@ -31,7 +31,35 @@ pub struct FrameExtractionResult {
 const DEFAULT_FFPROBE_BIN: &str = "/usr/bin/ffprobe";
 const DEFAULT_FFMPEG_BIN: &str = "/usr/bin/ffmpeg";
 const MAX_FFPROBE_OUTPUT_BYTES: u64 = 4 * 1024 * 1024;
+const DEFAULT_SUBPROCESS_TIMEOUT_MS: u64 = 30_000;
 const PNG_IEND_TRAILER: &[u8; 12] = b"\x00\x00\x00\x00IEND\xAE\x42\x60\x82";
+
+fn wait_with_timeout(
+    child: &mut std::process::Child,
+    timeout_ms: u64,
+) -> Result<std::process::ExitStatus, String> {
+    use std::time::{Duration, Instant};
+    let start = Instant::now();
+    let limit = Duration::from_millis(timeout_ms);
+    loop {
+        match child.try_wait() {
+            Ok(Some(status)) => return Ok(status),
+            Ok(None) => {
+                if start.elapsed() >= limit {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    return Err("subprocess_timeout_killed".to_string());
+                }
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            Err(e) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(e.to_string());
+            }
+        }
+    }
+}
 
 /// Compares two `num/den` rational frame rates exactly using u128 cross-multiplication.
 /// Returns `true` when both are valid non-zero rationals and represent different rates (VFR).
@@ -174,14 +202,18 @@ impl FfmpegVideoAdapter {
             .take()
             .map(|r| read_bounded(r, 64 * 1024))
             .unwrap_or_default();
-        let status = match child.wait() {
+        let status = match wait_with_timeout(&mut child, DEFAULT_SUBPROCESS_TIMEOUT_MS) {
             Ok(s) => s,
             Err(err) => {
                 return NormalizedObservation {
                     meta,
-                    state: ParseState::ParserFailure,
+                    state: if err == "subprocess_timeout_killed" {
+                        ParseState::ResourceLimitExceeded
+                    } else {
+                        ParseState::ParserFailure
+                    },
                     source_sha256_hex: None,
-                    attributes: vec![("error".to_string(), err.to_string())],
+                    attributes: vec![("error".to_string(), err)],
                     spans: Vec::new(),
                 };
             }
@@ -300,7 +332,7 @@ impl FfmpegVideoAdapter {
             .take()
             .map(|r| read_bounded(r, 64 * 1024))
             .unwrap_or_default();
-        let status = child.wait().map_err(|e| e.to_string())?;
+        let status = wait_with_timeout(&mut child, DEFAULT_SUBPROCESS_TIMEOUT_MS)?;
 
         if !status.success() {
             return Err(String::from_utf8_lossy(&stderr_bytes).trim().to_string());
@@ -322,5 +354,44 @@ impl FfmpegVideoAdapter {
             interval_ms: safe_interval,
             truncated,
         })
+    }
+
+    /// Extracts embedded subtitle stream 0 as UTF-8 SRT text (bounded + timeout).
+    pub fn extract_subtitle_text(
+        &self,
+        path: &Path,
+        limits: &ResourceLimits,
+    ) -> Result<String, String> {
+        if !path.exists() {
+            return Err("file_not_found".to_string());
+        }
+        if path.to_str().map(|s| s.starts_with('-')).unwrap_or(false) {
+            return Err("unsafe_option_prefix_path".to_string());
+        }
+
+        let mut child = Command::new(Self::ffmpeg_bin())
+            .args(["-hide_banner", "-loglevel", "error", "-i"])
+            .arg(path)
+            .args(["-map", "0:s:0", "-f", "srt", "-"])
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::piped())
+            .spawn()
+            .map_err(|e| e.to_string())?;
+
+        let bytes = child
+            .stdout
+            .take()
+            .map(|r| read_bounded(r, limits.max_read_bytes as u64))
+            .unwrap_or_default();
+        let stderr_bytes = child
+            .stderr
+            .take()
+            .map(|r| read_bounded(r, 64 * 1024))
+            .unwrap_or_default();
+        let status = wait_with_timeout(&mut child, DEFAULT_SUBPROCESS_TIMEOUT_MS)?;
+        if !status.success() {
+            return Err(String::from_utf8_lossy(&stderr_bytes).trim().to_string());
+        }
+        Ok(String::from_utf8_lossy(&bytes).into_owned())
     }
 }

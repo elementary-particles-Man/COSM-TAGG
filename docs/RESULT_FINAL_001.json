@@ -1,0 +1,34 @@
+{
+  "work_id": "COSM-TAGGER-FINAL-001",
+  "supersedes": "COSM-TAGGER-B-018",
+  "status": "PARTIAL",
+  "head_before": "1da4b588159fa44d185fbc9eaa00be7ea84e3850",
+  "standalone_pipeline": "VERIFIED",
+  "all_optional_features_checked": 17,
+  "all_optional_features_passed": 17,
+  "actual_pass_fail_skip_counts": {
+    "no_default_features": { "pass": 22, "fail": 0, "skip": 0 },
+    "all_features_unshare_net": { "pass": 56, "fail": 0, "skip": 0 }
+  },
+  "clippy_warnings": 0,
+  "original_modification": 0,
+  "unauthorized_permission_change": 0,
+  "unauthorized_tag_id_creation": 0,
+  "provenance_loss": 0,
+  "unclassified_as_safe": 0,
+  "upstream_dependencies": {
+    "COSM_OS_DB_AUTHORITY": "WAIT_UPSTREAM",
+    "COSM_TASM": "WAIT_UPSTREAM",
+    "COSM_GPGPU": "WAIT_UPSTREAM"
+  },
+  "not_run_explicit": [
+    "legal adult NSFW positive dataset confusion matrix (TP/FP/TN/FN)",
+    "native rust ort crate evaluation",
+    "Lindera 7.4.2 / Charabia 0.10.0 side-by-side benchmark",
+    "cargo-deny binary audit",
+    "real XLSX/PPTX/DOC/XLS/PPT/ODF/EPUB/malformed-HTML corpus"
+  ],
+  "handoff_doc": "docs/FINAL_HANDOFF_001.md",
+  "dependency_changes": "none (zero-dependency core preserved)",
+  "rollback_paths": ["git revert HEAD"]
+}

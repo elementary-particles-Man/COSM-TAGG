@@ -29,7 +29,8 @@ COSM-TAGG は COSM のデータ分類・タグ候補生成を担う Rust プロ�
 - B-016：`adapter-video`（`ffmpeg`/`ffprobe 7.1.5` 外部CLI連携、MP4/MKV/WebM実解析・VFR検出・PNGフレーム実抽出）と `adapter-nsfw`（`onnxruntime 1.32.0 CPU` 隔離サブプロセス、`Falconsai` `224x224` `Apache-2.0` ONNXモデル実取得・SHA-256固定）を実装。**実画像（`81.0ms`, `sfw=0.9976`）と実動画抽出フレーム（`78.8ms`, `sfw=0.9997`, 部分動画=`PartialFrameAnalysis`）への `unshare -r -n` 実CPU推論を完了**（`docs/REPORT_B016.md` / `docs/RESULT_B016.json`）。
 - B-017：常駐推論セッション **`OrtNsfwSession`**（`--serve` JSONLワーカー）を実装。**1回ロード（`414.8ms`）で MP4 3フレーム（計 `228.2ms`）＋ アニメーションGIF 3フレーム（計 `177.2ms`）を E2E `1,098ms` で連続推論**。動画コンテナ検証を **MOV / AVI / MPEG-TS / 字幕付きMKV（`s=1`）** へ拡張し、`-` 先頭パス拒否ガードを追加（`docs/REPORT_B017.md` / `docs/RESULT_B017.json`）。
 - B-018：Glimmer B-017 監査の CRITICAL/HIGH/MEDIUM 指摘を硬化実装（`video_ffmpeg.rs`: 絶対パス `/usr/bin/ffprobe`・`/usr/bin/ffmpeg` 優先、stdout/stderr 上限読取、`u128` 有理数 VFR 比較、PNG `IEND` 境界分割、`bounded==0` 修正 / `nsfw_ort.rs`・`nsfw_infer_ort.py`: 実行時モデル SHA-256 検証、`PIL.Image.MAX_IMAGE_PIXELS=64M`、`parse_json_f32` 空白許容・`NaN`/`Inf`/不正指数拒否、`docs/REPORT_B018.md` / `docs/RESULT_B018.json`）。
-- テスト：`--offline --no-default-features`（22 PASS）、`unshare -r -n` 隔離下 `--offline --all-features`（55 PASS: 17 unit + 6 B-005 + 4 B-007 + 3 B-008 + 2 B-009 + 3 B-010 + 3 B-011 + 2 B-011-ext + 3 B-012 + 3 B-013 + 1 B-014 + 2 B-015 + 2 B-016 + 2 B-017 + 2 B-018）、Clippy 0警告。
+- **FINAL-001（単体開発最終統合・引継ぎ）**：`video_ffmpeg.rs` の 30s サブプロセスタイムアウト回収（`wait_with_timeout`）および埋込字幕抽出 → `run_pipeline` E2E 統合を完了。全17 optional feature 単独ビルド **17/17 OK**。最終引継ぎバトンは [`docs/FINAL_HANDOFF_001.md`](docs/FINAL_HANDOFF_001.md)（`docs/REPORT_FINAL_001.md` / `docs/RESULT_FINAL_001.json`）。
+- テスト：`--offline --no-default-features`（22 PASS）、`unshare -r -n` 隔離下 `--offline --all-features`（56 PASS）、Clippy 0警告。
 - 未実装／未確定：正式COSM-OS/DB Authority接続、12基本意味軸の未確定ID表、三段分類とCanonical TagPairの正式変換、`charabia` / `lindera` / `vaporetto` 本体統合比較、任意AI意味解析。
 - 系列Aは `WAIT_UPSTREAM`、系列Bを独立して進めます。既存の結果・正式契約・未確認事項を勝手に改訂しません。
 
